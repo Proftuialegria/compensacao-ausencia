@@ -705,7 +705,8 @@
   <div class="card">
     <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
       <h2>📋 Relatório de Roteiros Emitidos (Painel do Administrador / Gestão)</h2>
-      <div style="display: flex; gap: 10px;">
+      <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+        <button class="btn btn-primary" style="background: #2b6cb0;" onclick="sincronizarBimestresHistorico()" title="Atualiza automaticamente o bimestre de todos os relatórios de acordo com a Data de Emissão">🔄 Sincronizar Bimestres pela Data</button>
         <button class="btn btn-primary" onclick="imprimirLote()">🖨️ Imprimir Selecionados em Lote</button>
         <button class="btn btn-success" onclick="exportarCSV()">📥 Baixar Planilha (Excel)</button>
         <button class="btn btn-danger" onclick="limparHistorico()">🗑️ Limpar Histórico</button>
@@ -718,7 +719,7 @@
           <tr>
             <th><input type="checkbox" id="check-all" onclick="marcarTodos(this)"></th>
             <th>Data/Hora Emissão</th>
-            <th>Bimestre</th>
+            <th>Bimestre / Período</th>
             <th>Prof. Responsável</th>
             <th>Estudante</th>
             <th>Turma</th>
@@ -1977,12 +1978,19 @@
   let conteudosSelecionados = new Set();
   let metodologiasSelecionadas = new Set();
 
+  function obterDataLocalISO(dateObj = new Date()) {
+    const ano = dateObj.getFullYear();
+    const mes = String(dateObj.getMonth() + 1).padStart(2, "0");
+    const dia = String(dateObj.getDate()).padStart(2, "0");
+    return `${ano}-${mes}-${dia}`;
+  }
+
   function inicializarDataPadrao() {
     const inputData = document.getElementById("data-limite");
     if (!inputData.value) {
       const hoje = new Date();
       hoje.setDate(hoje.getDate() + 7);
-      inputData.value = hoje.toISOString().split("T")[0];
+      inputData.value = obterDataLocalISO(hoje);
     }
   }
 
@@ -2488,16 +2496,105 @@
     renderizarTabelaHistorico();
   }
 
+  function extrairDataISO(dataTexto) {
+    if (!dataTexto) return null;
+    const str = String(dataTexto).trim();
+    const mBR = str.match(/(\d{2})\/(\d{2})\/(\d{4})/);
+    if (mBR) return `${mBR[3]}-${mBR[2]}-${mBR[1]}`;
+    const mISO = str.match(/(\d{4})-(\d{2})-(\d{2})/);
+    if (mISO) return `${mISO[1]}-${mISO[2]}-${mISO[3]}`;
+    return null;
+  }
+
+  function inferirBimestrePorData(dataTexto) {
+    const dataISO = extrairDataISO(dataTexto);
+    const ordem = ["1º Bimestre", "2º Bimestre", "3º Bimestre", "4º Bimestre"];
+    if (!dataISO) return bimestreSelecionado || "1º Bimestre";
+
+    for (const nome of ordem) {
+      const b = configBimestres.bimestres[nome];
+      if (b && b.inicio && b.fim && dataISO >= b.inicio && dataISO <= b.fim) {
+        return nome;
+      }
+    }
+
+    const mmdd = dataISO.slice(5);
+    for (const nome of ordem) {
+      const b = configBimestres.bimestres[nome];
+      if (b && b.inicio && b.fim) {
+        const iniMD = b.inicio.slice(5);
+        const fimMD = b.fim.slice(5);
+        if (mmdd >= iniMD && mmdd <= fimMD) {
+          return nome;
+        }
+      }
+    }
+
+    for (let i = ordem.length - 1; i >= 0; i--) {
+      const b = configBimestres.bimestres[ordem[i]];
+      if (b && b.inicio && dataISO >= b.inicio) {
+        return ordem[i];
+      }
+    }
+    return "1º Bimestre";
+  }
+
+  function atualizarHTMLBimestreItem(item, novoBimestre) {
+    if (!item || !item.html) return;
+    const periodoTexto = `${novoBimestre}/${configBimestres.anoLetivo || 2026} ${obterTextoPeriodoBimestre(novoBimestre)}`;
+    item.html = item.html
+      .replace(/ROTEIRO DE COMPENSAÇÃO DE AUSÊNCIA(\s*—\s*[1-4]º BIMESTRE)?/gi, `ROTEIRO DE COMPENSAÇÃO DE AUSÊNCIA — ${novoBimestre.toUpperCase()}`)
+      .replace(/[1-4]º Bimestre\/\d{4}\s*\(\d{2}\/\d{2}\s*a\s*\d{2}\/\d{2}\)/g, periodoTexto)
+      .replace(/referente ao <strong>[1-4]º Bimestre<\/strong>/g, `referente ao <strong>${novoBimestre}</strong>`);
+  }
+
   function carregarHistorico() {
     const salvo = localStorage.getItem("historicoManoelSantos");
+    let houveAtualizacao = false;
     if (salvo) {
       try {
         historicoTrabalhos = JSON.parse(salvo);
+        historicoTrabalhos.forEach(item => {
+          if (!item.bimestre) {
+            item.bimestre = inferirBimestrePorData(item.dataEmissao);
+            atualizarHTMLBimestreItem(item, item.bimestre);
+            houveAtualizacao = true;
+          }
+        });
+        if (houveAtualizacao) {
+          localStorage.setItem("historicoManoelSantos", JSON.stringify(historicoTrabalhos));
+        }
       } catch (e) {
         historicoTrabalhos = [];
       }
     }
     renderizarTabelaHistorico();
+  }
+
+  function alterarBimestreHistorico(id, novoBimestre) {
+    const item = historicoTrabalhos.find(i => i.id === id);
+    if (!item) return;
+    item.bimestre = novoBimestre;
+    atualizarHTMLBimestreItem(item, novoBimestre);
+    localStorage.setItem("historicoManoelSantos", JSON.stringify(historicoTrabalhos));
+  }
+
+  function sincronizarBimestresHistorico() {
+    if (historicoTrabalhos.length === 0) {
+      alert("Nenhum relatório registrado no histórico para sincronizar.");
+      return;
+    }
+    if (!confirm("Deseja atualizar automaticamente o bimestre de todos os relatórios listados de acordo com a Data/Hora de Emissão de cada um?")) {
+      return;
+    }
+    historicoTrabalhos.forEach(item => {
+      const bimCorreto = inferirBimestrePorData(item.dataEmissao);
+      item.bimestre = bimCorreto;
+      atualizarHTMLBimestreItem(item, bimCorreto);
+    });
+    localStorage.setItem("historicoManoelSantos", JSON.stringify(historicoTrabalhos));
+    renderizarTabelaHistorico();
+    alert("Bimestres sincronizados com sucesso de acordo com as datas de emissão!");
   }
 
   function renderizarTabelaHistorico() {
@@ -2509,12 +2606,24 @@
       return;
     }
 
+    const opcoesBim = ["1º Bimestre", "2º Bimestre", "3º Bimestre", "4º Bimestre"];
+
     historicoTrabalhos.forEach(item => {
+      const bimAtual = item.bimestre || inferirBimestrePorData(item.dataEmissao);
+      const selectOptionsHTML = opcoesBim.map(b => {
+        const periodo = obterTextoPeriodoBimestre(b);
+        return `<option value="${b}" ${bimAtual === b ? "selected" : ""}>${b} ${periodo}</option>`;
+      }).join("");
+
       const tr = document.createElement("tr");
       tr.innerHTML = `
         <td><input type="checkbox" class="check-item" value="${item.id}"></td>
         <td>${item.dataEmissao}</td>
-        <td><strong>${item.bimestre || '1º Bimestre'}</strong></td>
+        <td>
+          <select style="padding: 4px 6px; font-size: 0.82rem; font-weight: 600; color: var(--primary); min-width: 175px;" onchange="alterarBimestreHistorico(${item.id}, this.value)">
+            ${selectOptionsHTML}
+          </select>
+        </td>
         <td><span style="color: var(--secondary); font-weight: bold;">${item.professor || 'Docente'}</span></td>
         <td><strong>${item.estudante}</strong></td>
         <td>${item.turma}</td>
@@ -2606,21 +2715,24 @@
       return;
     }
 
-    let csvContent = "data:text/csv;charset=utf-8,\uFEFF";
-    csvContent += "Data Emissao;Bimestre;Professor Responsavel;Estudante;Turma;Disciplinas;Aulas a Compensar;Data Limite\n";
+    let csvContent = "\uFEFFData Emissao;Bimestre;Periodo;Professor Responsavel;Estudante;Turma;Disciplinas;Aulas a Compensar;Data Limite\n";
 
     historicoTrabalhos.forEach(item => {
-      const row = `"${item.dataEmissao}";"${item.bimestre || '1º Bimestre'}";"${item.professor || 'Docente'}";"${item.estudante}";"${item.turma}";"${item.disciplinas}";"${item.aulas}";"${item.dataLimite}"`;
+      const bim = item.bimestre || inferirBimestrePorData(item.dataEmissao);
+      const periodo = obterTextoPeriodoBimestre(bim).replace(/[()]/g, "");
+      const row = `"${item.dataEmissao}";"${bim}";"${periodo}";"${item.professor || 'Docente'}";"${item.estudante}";"${item.turma}";"${item.disciplinas}";"${item.aulas}";"${item.dataLimite}"`;
       csvContent += row + "\n";
     });
 
-    const encodedUri = encodeURI(csvContent);
+    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
-    link.setAttribute("href", encodedUri);
-    link.setAttribute("download", `Relatorio_Compensacao_Manoel_dos_Santos_${new Date().toISOString().slice(0,10)}.csv`);
+    link.setAttribute("href", url);
+    link.setAttribute("download", `Relatorio_Compensacao_Manoel_dos_Santos_${obterDataLocalISO()}.csv`);
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
+    URL.revokeObjectURL(url);
   }
 
   // =========================================================================
@@ -2691,7 +2803,7 @@
   }
 
   function detectarBimestreAtual() {
-    const hojeISO = new Date().toISOString().split("T")[0];
+    const hojeISO = obterDataLocalISO();
     const ordem = ["1º Bimestre", "2º Bimestre", "3º Bimestre", "4º Bimestre"];
     let encontrado = null;
 
@@ -2768,6 +2880,7 @@
     localStorage.setItem("configBimestresManoel", JSON.stringify(configBimestres));
     atualizarLegendasBimestres();
     detectarBimestreAtual();
+    renderizarTabelaHistorico();
     gerarTrabalho();
     alert("Calendário dos bimestres salvo com sucesso no seu computador!");
   }
