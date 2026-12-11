@@ -158,6 +158,136 @@
       font-size: 0.95rem;
     }
 
+    /* SELETOR RÁPIDO DE BIMESTRE */
+    .bimestre-selector {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-top: 5px;
+    }
+
+    .btn-bimestre {
+      padding: 10px 6px;
+      border: 1.5px solid var(--border);
+      background: #f8fafc;
+      color: var(--primary);
+      border-radius: 6px;
+      font-weight: 600;
+      font-size: 0.86rem;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-align: center;
+    }
+
+    .btn-bimestre:hover {
+      background: #ebf8ff;
+      border-color: var(--secondary);
+    }
+
+    
+    /* NAVEGAÇÃO POR ABAS */
+    .nav-tabs {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .nav-tab-btn {
+      padding: 10px 18px;
+      border: 1.5px solid var(--border);
+      background: #ffffff;
+      color: var(--primary);
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .nav-tab-btn:hover {
+      background: #ebf8ff;
+      border-color: var(--secondary);
+    }
+
+    .nav-tab-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+      box-shadow: 0 3px 8px rgba(26, 54, 93, 0.25);
+    }
+
+    .tab-section {
+      display: none;
+    }
+
+    .tab-section.active {
+      display: block;
+    }
+
+    .bim-sub {
+      display: block;
+      font-size: 0.72rem;
+      font-weight: 400;
+      opacity: 0.85;
+      margin-top: 2px;
+    }
+
+    .config-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 12px;
+      margin-top: 10px;
+    }
+
+    .bim-config-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+    }
+
+    .bim-config-box h4 {
+      margin: 0 0 8px 0;
+      color: var(--primary);
+      font-size: 0.95rem;
+    }
+
+    .badge-info {
+      display: inline-block;
+      background: #ebf8ff;
+      color: var(--secondary);
+      border: 1px solid #bee3f8;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    .freq-input {
+      width: 85px !important;
+      padding: 6px !important;
+      text-align: center;
+      font-weight: bold;
+    }
+
+    .import-box {
+      background: #f8fafc;
+      border: 1px dashed var(--secondary);
+      border-radius: 8px;
+      padding: 15px;
+      margin-top: 15px;
+    }
+
+    .btn-bimestre.active {
+      background: var(--secondary);
+      color: #ffffff;
+      border-color: var(--secondary);
+      box-shadow: 0 2px 6px rgba(43, 108, 176, 0.3);
+    }
+
     .topic-list {
       display: flex;
       flex-direction: column;
@@ -376,7 +506,7 @@
       .assinaturas-container { margin-top: 22px !important; font-size: 0.8rem !important; }
 
       .page-break { page-break-after: always; break-after: page; padding-top: 10px; }
-      .btn-group, header, .card, #login-overlay { display: none !important; }
+      .btn-group, header, .card, #login-overlay, .nav-tabs, #aba-config { display: none !important; }
     }
   </style>
 </head>
@@ -429,12 +559,32 @@
     <p>Gerador Automático de Trabalhos e Roteiros de Recuperação (BNCC / PEI 9H / SEDUC-SP)</p>
   </header>
 
+  <!-- ABAS DE NAVEGAÇÃO -->
+  <div class="nav-tabs">
+    <button type="button" class="nav-tab-btn active" id="tab-btn-gerador" onclick="alternarAba('gerador')">📝 Gerador de Roteiros</button>
+    <button type="button" class="nav-tab-btn" id="tab-btn-config" onclick="alternarAba('config')">⚙️ Configurações e Dados (Bimestres &amp; Frequências)</button>
+  </div>
+
+  <!-- ABA 1: GERADOR DE ROTEIROS -->
+  <div id="aba-gerador" class="tab-section active">
+
   <div class="grid">
     <!-- CONTROLES -->
     <div class="card">
       <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
         <h2 style="margin: 0;">1. Configuração da Atividade</h2>
         <button type="button" class="btn btn-danger" style="padding: 5px 10px; font-size: 0.8rem;" onclick="limparTodasSelecoes()">🔄 Limpar Seleções</button>
+      </div>
+
+      <!-- SELETOR RÁPIDO DE BIMESTRE -->
+      <div class="form-group">
+        <label>📅 Bimestre de Referência (Atualiza os conteúdos automaticamente):</label>
+        <div class="bimestre-selector">
+          <button type="button" class="btn-bimestre active" data-bim="1º Bimestre" onclick="selecionarBimestre(this)">1º Bimestre<span class="bim-sub" id="sub-bim-1">02/02 a 15/04</span></button>
+          <button type="button" class="btn-bimestre" data-bim="2º Bimestre" onclick="selecionarBimestre(this)">2º Bimestre<span class="bim-sub" id="sub-bim-2">16/04 a 03/07</span></button>
+          <button type="button" class="btn-bimestre" data-bim="3º Bimestre" onclick="selecionarBimestre(this)">3º Bimestre<span class="bim-sub" id="sub-bim-3">27/07 a 02/10</span></button>
+          <button type="button" class="btn-bimestre" data-bim="4º Bimestre" onclick="selecionarBimestre(this)">4º Bimestre<span class="bim-sub" id="sub-bim-4">12/10 a 18/12</span></button>
+        </div>
       </div>
       
       <div class="form-group">
@@ -485,7 +635,7 @@
 
       <!-- SELEÇÃO DE TÓPICOS + ADIÇÃO DE CONTEÚDO PERSONALIZADO -->
       <div class="form-group">
-        <label>Tópicos / Conteúdos Previstos (Selecione ou adicione novos):</label>
+        <label id="label-topicos-bimestre">Tópicos / Conteúdos Previstos — 1º Bimestre (Selecione ou adicione novos):</label>
         <div id="lista-conteudos" class="topic-list">
           <p style="color: #a0aec0; text-align: center;">Selecione ao menos uma disciplina acima.</p>
         </div>
@@ -568,6 +718,7 @@
           <tr>
             <th><input type="checkbox" id="check-all" onclick="marcarTodos(this)"></th>
             <th>Data/Hora Emissão</th>
+            <th>Bimestre</th>
             <th>Prof. Responsável</th>
             <th>Estudante</th>
             <th>Turma</th>
@@ -579,12 +730,173 @@
         </thead>
         <tbody id="tabela-historico">
           <tr>
-            <td colspan="9" style="text-align: center; color: #a0aec0;">Nenhum trabalho emitido até o momento.</td>
+            <td colspan="10" style="text-align: center; color: #a0aec0;">Nenhum trabalho emitido até o momento.</td>
           </tr>
         </tbody>
       </table>
     </div>
   </div>
+
+  </div><!-- FIM ABA GERADOR -->
+
+  <!-- ABA 2: CONFIGURAÇÕES E DADOS (LOCAL NO COMPUTADOR) -->
+  <div id="aba-config" class="tab-section">
+    <!-- CARD 1: CALENDÁRIO DE BIMESTRES -->
+    <div class="card">
+      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+        <div>
+          <h2 style="margin: 0;">📅 Calendário dos Bimestres e Ano Letivo</h2>
+          <p style="margin: 4px 0 0 0; font-size: 0.88rem; color: #718096;">
+            Defina as datas de cada bimestre. O sistema seleciona automaticamente o bimestre vigente pela data do computador e funciona para qualquer ano letivo.
+          </p>
+        </div>
+        <span class="badge-info" id="badge-bimestre-atual">Bimestre vigente: --</span>
+      </div>
+
+      <div class="form-group" style="max-width: 220px; margin-top: 15px;">
+        <label for="config-ano-letivo">Ano Letivo:</label>
+        <input type="number" id="config-ano-letivo" value="2026" min="2024" max="2040">
+      </div>
+
+      <div class="config-grid">
+        <div class="bim-config-box">
+          <h4>1º Bimestre</h4>
+          <label style="font-size: 0.8rem;">Início:</label>
+          <input type="date" id="bim1-inicio" style="margin-bottom: 8px;">
+          <label style="font-size: 0.8rem;">Término:</label>
+          <input type="date" id="bim1-fim">
+        </div>
+        <div class="bim-config-box">
+          <h4>2º Bimestre</h4>
+          <label style="font-size: 0.8rem;">Início:</label>
+          <input type="date" id="bim2-inicio" style="margin-bottom: 8px;">
+          <label style="font-size: 0.8rem;">Término:</label>
+          <input type="date" id="bim2-fim">
+        </div>
+        <div class="bim-config-box">
+          <h4>3º Bimestre</h4>
+          <label style="font-size: 0.8rem;">Início:</label>
+          <input type="date" id="bim3-inicio" style="margin-bottom: 8px;">
+          <label style="font-size: 0.8rem;">Término:</label>
+          <input type="date" id="bim3-fim">
+        </div>
+        <div class="bim-config-box">
+          <h4>4º Bimestre</h4>
+          <label style="font-size: 0.8rem;">Início:</label>
+          <input type="date" id="bim4-inicio" style="margin-bottom: 8px;">
+          <label style="font-size: 0.8rem;">Término:</label>
+          <input type="date" id="bim4-fim">
+        </div>
+      </div>
+
+      <div class="btn-group" style="flex-wrap: wrap;">
+        <button type="button" class="btn btn-success" onclick="salvarConfigBimestres()">💾 Salvar Datas dos Bimestres</button>
+        <button type="button" class="btn btn-primary" onclick="restaurarBimestresPadrao()">↩️ Restaurar Padrão 2026</button>
+      </div>
+    </div>
+
+    <!-- CARD 2: GERENCIADOR DE ESTUDANTES E FREQUÊNCIAS -->
+    <div class="card">
+      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+        <div>
+          <h2 style="margin: 0;">📊 Atualização de Frequências e Estudantes</h2>
+          <p style="margin: 4px 0 0 0; font-size: 0.88rem; color: #718096;">
+            Edite rapidamente a porcentagem de presença/faltas por turma ou importe uma planilha atualizada do Excel/SED sem precisar mexer no código.
+          </p>
+        </div>
+        <span class="badge-info" id="badge-total-alunos">Total: 237 estudantes</span>
+      </div>
+
+      <!-- SUB-SEÇÃO A: EDIÇÃO MANUAL POR TURMA -->
+      <div style="margin-top: 15px; display: flex; gap: 12px; align-items: flex-end; flex-wrap: wrap;">
+        <div class="form-group" style="margin: 0; min-width: 240px; flex: 1;">
+          <label for="config-select-turma">Selecione a Turma para Editar:</label>
+          <select id="config-select-turma" onchange="renderizarTabelaAlunosConfig()">
+            <option value="">-- Escolha uma Turma --</option>
+            <option value="6º ano A">6º ano A</option>
+            <option value="6º ano B">6º ano B</option>
+            <option value="7º ano A">7º ano A</option>
+            <option value="8º ano A">8º ano A</option>
+            <option value="9º ano A">9º ano A</option>
+            <option value="1ª série A">1ª série A</option>
+            <option value="2ª série A">2ª série A</option>
+            <option value="3ª série A">3ª série A (Técnico ADM)</option>
+            <option value="3ª série B">3ª série B</option>
+          </select>
+        </div>
+        <button type="button" class="btn btn-success" onclick="salvarEdicaoTurma()">💾 Salvar Alterações da Turma</button>
+      </div>
+
+      <!-- ADICIONAR ALUNO INDIVIDUAL -->
+      <div id="box-add-aluno" style="display: none; margin-top: 12px; padding: 12px; background: #edf2f7; border-radius: 6px;">
+        <label style="margin-bottom: 6px;">➕ Adicionar Novo Estudante nesta Turma (Transferência / Matrícula):</label>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+          <input type="text" id="novo-aluno-nome" placeholder="NOME COMPLETO DO ESTUDANTE" style="flex: 2; min-width: 220px;">
+          <input type="number" id="novo-aluno-presenca" placeholder="% Presença" value="100" min="0" max="100" step="0.1" style="width: 130px;">
+          <button type="button" class="btn btn-primary" onclick="adicionarAlunoNaTurma()">+ Adicionar</button>
+        </div>
+      </div>
+
+      <div class="table-responsive" style="max-height: 360px; overflow-y: auto; border: 1px solid var(--border); border-radius: 6px;">
+        <table>
+          <thead>
+            <tr>
+              <th style="width: 45px;">Status</th>
+              <th>Nome do Estudante</th>
+              <th style="width: 120px; text-align: center;">% Presença</th>
+              <th style="width: 120px; text-align: center;">% Faltas</th>
+              <th style="width: 90px; text-align: center;">Ação</th>
+            </tr>
+          </thead>
+          <tbody id="tabela-alunos-config">
+            <tr><td colspan="5" style="text-align: center; color: #a0aec0;">Selecione uma turma acima para editar as frequências.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- SUB-SEÇÃO B: IMPORTAÇÃO EM LOTE (CSV / EXCEL) -->
+      <div class="import-box">
+        <h3 style="margin: 0 0 6px 0; color: var(--primary); font-size: 1rem;">📥 Importação Rápida em Lote (Excel / CSV / SED)</h3>
+        <p style="margin: 0 0 10px 0; font-size: 0.85rem; color: #4a5568;">
+          Dica: clique em <strong>Baixar Planilha Atual (.CSV)</strong>, atualize as porcentagens ou os nomes dos alunos no Excel e suba o arquivo aqui (ou cole as linhas direto no campo abaixo).<br>
+          Formato das colunas: <code>Turma ; Nome ; Presenca ; Faltas</code> (se omitir Faltas, o sistema calcula automaticamente <code>100 - Presença</code>).
+        </p>
+
+        <div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 10px;">
+          <button type="button" class="btn btn-primary" onclick="exportarModeloAlunosCSV()">📥 Baixar Planilha Atual (.CSV)</button>
+          <label style="margin: 0; cursor: pointer; background: var(--accent); color: white; padding: 10px 16px; border-radius: 6px; font-weight: bold; font-size: 0.9rem;">
+            📂 Importar Arquivo .CSV
+            <input type="file" id="input-csv-alunos" accept=".csv,.txt" style="display: none;" onchange="importarCSVArquivo(event)">
+          </label>
+          <select id="modo-importacao" style="width: auto; font-size: 0.88rem;">
+            <option value="mesclar">🔄 Atualizar / Mesclar com a base atual</option>
+            <option value="substituir">🆕 Substituir toda a base (Virada de Ano)</option>
+          </select>
+        </div>
+
+        <textarea id="texto-colar-excel" rows="3" placeholder="Ou cole aqui direto do Excel (4 colunas: Turma | Nome | Presença | Faltas)&#10;Exemplo:&#10;6º ano A;JOÃO EDUARDO DA SILVA;96;4"></textarea>
+        <div style="margin-top: 8px;">
+          <button type="button" class="btn btn-success" onclick="importarTextoColado()">✅ Processar Dados Colados</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- CARD 3: BACKUP LOCAL -->
+    <div class="card">
+      <h2 style="margin: 0 0 6px 0;">💾 Backup e Segurança Local (Seu Computador)</h2>
+      <p style="margin: 0 0 12px 0; font-size: 0.88rem; color: #718096;">
+        Todas as alterações de bimestres, frequências e o histórico de roteiros ficam salvos no navegador deste computador. Faça um backup periódico em arquivo <code>.json</code> para poder restaurar tudo caso limpe o navegador ou troque de máquina.
+      </p>
+      <div class="btn-group" style="flex-wrap: wrap;">
+        <button type="button" class="btn btn-success" onclick="exportarBackupCompleto()">⬇️ Exportar Backup Completo (.JSON)</button>
+        <label style="margin: 0; cursor: pointer; background: var(--secondary); color: white; padding: 10px 16px; border-radius: 6px; font-weight: bold; font-size: 0.9rem;">
+          ⬆️ Restaurar Backup (.JSON)
+          <input type="file" id="input-backup-json" accept=".json" style="display: none;" onchange="importarBackupCompleto(event)">
+        </label>
+        <button type="button" class="btn btn-danger" onclick="restaurarAlunosPadrao()">🔄 Restaurar Base Original (237 Alunos)</button>
+      </div>
+    </div>
+  </div><!-- FIM ABA CONFIG -->
 
 </div>
 
@@ -613,7 +925,17 @@
   };
 
   let professorLogado = "";
+  let bimestreSelecionado = "1º Bimestre";
   let historicoTrabalhos = [];
+
+  function selecionarBimestre(botao) {
+    document.querySelectorAll(".btn-bimestre").forEach(btn => btn.classList.remove("active"));
+    botao.classList.add("active");
+    bimestreSelecionado = botao.getAttribute("data-bim");
+    document.getElementById("label-topicos-bimestre").textContent = `Tópicos / Conteúdos Previstos — ${bimestreSelecionado} (Selecione ou adicione novos):`;
+    popularConteudos();
+    gerarTrabalho();
+  }
 
   function autenticar() {
     const profSelecionado = document.getElementById("select-professor-login").value;
@@ -656,7 +978,24 @@
   }
 
   // DADOS 100% EXATOS DA PLANILHA ATUALIZADA EM 25/11/2026 (237 ESTUDANTES)
-  const turmasAlunos = {"6º ano A": [{"nome": "AGATHA DA SILVA POLICARPO", "faltas": 6.0, "presenca": 94.0}, {"nome": "AMANDA GOMES DA COSTA", "faltas": 0.0, "presenca": 100.0}, {"nome": "ANNA VICTORIA MARIANO DE OLIVEIRA", "faltas": 5.0, "presenca": 95.0}, {"nome": "ANTHONY DE SOUZA TONIM", "faltas": 1.0, "presenca": 99.0}, {"nome": "DIOGO TARDIOLI DA SILVA", "faltas": 3.0, "presenca": 97.0}, {"nome": "ENELIN FERREIRA DA SILVA SANTOS", "faltas": 16.0, "presenca": 84.0}, {"nome": "ESTER PALHARES RAMOS", "faltas": 1.0, "presenca": 99.0}, {"nome": "IGNEZ VITAL MARQUES", "faltas": 11.0, "presenca": 89.0}, {"nome": "JOSE HENRIQUE SILVA DE JESUS", "faltas": 3.0, "presenca": 97.0}, {"nome": "JOÃO EDUARDO DA SILVA", "faltas": 4.0, "presenca": 96.0}, {"nome": "LAVINIA MESCHIARI COLODINO", "faltas": 2.0, "presenca": 98.0}, {"nome": "LIVIA DE MELO MARQUES", "faltas": 3.0, "presenca": 97.0}, {"nome": "LORENA COSTA REYNALDO", "faltas": 6.0, "presenca": 94.0}, {"nome": "LORENA RAICCA BATISTA JUVÊNCIO", "faltas": 18.0, "presenca": 82.0}, {"nome": "MATHEUS DOS SANTOS VIANA", "faltas": 2.0, "presenca": 98.0}, {"nome": "PEDRO MORAIS TEIXEIRA", "faltas": 2.0, "presenca": 98.0}, {"nome": "RYAN SOUZA COLODINO", "faltas": 4.0, "presenca": 96.0}, {"nome": "THAUANY VITORIA CRUZ SIQUEIRA", "faltas": 8.0, "presenca": 92.0}, {"nome": "VINICIUS MARQUES ROQUE", "faltas": 3.0, "presenca": 97.0}], "9º ano A": [{"nome": "ALAN FERNANDO RIBEIRO DOURADO", "faltas": 1.0, "presenca": 99.0}, {"nome": "ANA CLARA BIATO DE SOUZA", "faltas": 2.0, "presenca": 98.0}, {"nome": "ANA JULIA MACIEL GOBBI", "faltas": 5.0, "presenca": 95.0}, {"nome": "ANA LIVIA SILVINO PAIVA", "faltas": 14.0, "presenca": 86.0}, {"nome": "APOLO MARQUES AGOSTINHO", "faltas": 0.0, "presenca": 100.0}, {"nome": "BÁRBARA DE ALMEIDA TEIXEIRA", "faltas": 1.0, "presenca": 99.0}, {"nome": "CHRISTIANO DE SIQUEIRA MOREIRA", "faltas": 1.0, "presenca": 99.0}, {"nome": "DERICK FERREIRA DA SILVA", "faltas": 2.0, "presenca": 98.0}, {"nome": "GABRIEL BIUDES DE CASTRO", "faltas": 10.0, "presenca": 90.0}, {"nome": "GABRIELA MONTEIRO BISPO", "faltas": 5.0, "presenca": 95.0}, {"nome": "GUILHERME VICK DE SOUZA", "faltas": 6.0, "presenca": 94.0}, {"nome": "HELOA DE OLIVEIRA MARQUES", "faltas": 0.0, "presenca": 100.0}, {"nome": "HELOISA MARTINELI DE OLIVEIRA", "faltas": 3.0, "presenca": 97.0}, {"nome": "HENZO DOS SANTOS PEREIRA", "faltas": 6.0, "presenca": 94.0}, {"nome": "HUGO DOMICIANO FRACASSO", "faltas": 18.0, "presenca": 82.0}, {"nome": "ISABELLY GITE DA SILVA", "faltas": 1.0, "presenca": 99.0}, {"nome": "ISAC LUIS PAULO INACIO DOS SANTOS", "faltas": 3.0, "presenca": 97.0}, {"nome": "ISRAEL FELLIPE BERNARDINO REMOLLI CARDOSO", "faltas": 7.0, "presenca": 93.0}, {"nome": "JOAQUIM REIS CASTRO", "faltas": 3.0, "presenca": 97.0}, {"nome": "JOSE MIGUEL MARTINS POSSETTI", "faltas": 0.0, "presenca": 100.0}, {"nome": "KAUAN FERNANDO RIBEIRO MARQUES", "faltas": 7.0, "presenca": 93.0}, {"nome": "KETLEN LUARA DA SILVA LEAL", "faltas": 12.0, "presenca": 88.0}, {"nome": "LUAN VITOR GONDEK DE OLIVEIRA", "faltas": 0.0, "presenca": 100.0}, {"nome": "LUIZ OTAVIO BEATO DA SILVA", "faltas": 6.0, "presenca": 94.0}, {"nome": "MARIA CLARA DAS NEVES ARAUJO", "faltas": 13.0, "presenca": 87.0}, {"nome": "MARIA EDUARDA DA SILVA", "faltas": 2.0, "presenca": 98.0}, {"nome": "MARIA FERNANDA RODRIGUES DO CARMO DOS SANTOS SILVA", "faltas": 15.0, "presenca": 85.0}, {"nome": "MARIA VALLENTINA AROSTI FERREIRA", "faltas": 5.0, "presenca": 95.0}, {"nome": "MATHEUS DE CASTRO HENRIQUE", "faltas": 5.0, "presenca": 95.0}, {"nome": "MAYNARA YNAIE OLIVEIRA SILVA", "faltas": 7.0, "presenca": 93.0}, {"nome": "MELLANY VICTORIA BARBOSA DE SOUZA", "faltas": 5.0, "presenca": 95.0}, {"nome": "RAYSSA SEVIERO DE SOUZA", "faltas": 11.0, "presenca": 89.0}, {"nome": "YASMIM KOLANO DE JESUS", "faltas": 4.0, "presenca": 96.0}], "3ª série A": [{"nome": "ALANA FERNANDA RIBEIRO DOURADO", "faltas": 1.0, "presenca": 99.0}, {"nome": "ALANA SANCHEZ GITTI", "faltas": 7.0, "presenca": 93.0}, {"nome": "ANA JULIA MENDES", "faltas": 8.0, "presenca": 92.0}, {"nome": "DANIEL MONTEIRO BISPO", "faltas": 13.0, "presenca": 87.0}, {"nome": "DAYVID VINICIUS DA SILVA PAIVA", "faltas": 10.0, "presenca": 90.0}, {"nome": "DIONE FERREIRA DIAS", "faltas": 40.0, "presenca": 60.0}, {"nome": "EMANUEL PEROLA SANTIAGO", "faltas": 4.0, "presenca": 96.0}, {"nome": "ESTHER LARA DE OLIVEIRA RODRIGUES", "faltas": 13.0, "presenca": 87.0}, {"nome": "FELIPE RIBEIRO DA SILVA", "faltas": 5.0, "presenca": 95.0}, {"nome": "FERNANDA BARBOSA VITORIANO", "faltas": 10.0, "presenca": 90.0}, {"nome": "HELOÍSA FERREIRA VITORIANO", "faltas": 11.0, "presenca": 89.0}, {"nome": "IURY VITORIANO DE SELES", "faltas": 11.0, "presenca": 89.0}, {"nome": "JENNIFER CRUZ SOUZA", "faltas": 6.0, "presenca": 94.0}, {"nome": "KAMILLY SEVIERO MÁXIMO", "faltas": 7.0, "presenca": 93.0}, {"nome": "LORENA FARIA TARDIOLI", "faltas": 11.0, "presenca": 89.0}, {"nome": "NATÁLIA APARECIDA VIARO", "faltas": 3.0, "presenca": 97.0}, {"nome": "NELSON LUAN ZONTA", "faltas": 21.0, "presenca": 79.0}, {"nome": "PETERSON FERREIRA TARDIOLI", "faltas": 10.0, "presenca": 90.0}, {"nome": "RODRIGO CASELLI SOUZA", "faltas": 8.0, "presenca": 92.0}, {"nome": "VICTOR JÚLIO RODRIGUES DA SILVA", "faltas": 22.0, "presenca": 78.0}, {"nome": "YAGO WILIAM DOMICIANO", "faltas": 14.0, "presenca": 86.0}], "6º ano B": [{"nome": "ALICE VITORIA MENDES DE OLIVEIRA", "faltas": 1.0, "presenca": 99.0}, {"nome": "ANGELICA CHRISTINE CARDOSO DO CARMO", "faltas": 11.0, "presenca": 89.0}, {"nome": "ARTHUR MOREIRA RODRIGUES", "faltas": 0.0, "presenca": 100.0}, {"nome": "BIANCA CALLEGARI PIRES", "faltas": 3.0, "presenca": 97.0}, {"nome": "ENZO GABRIEL DA SILVA MORENO", "faltas": 1.0, "presenca": 99.0}, {"nome": "ESTER RODRIGUES SOUZA", "faltas": 4.0, "presenca": 96.0}, {"nome": "HENRIQUE FARIA CONSTANTINO", "faltas": 1.0, "presenca": 99.0}, {"nome": "KAROLINE MELO ESCOBAR", "faltas": 5.0, "presenca": 95.0}, {"nome": "LUIZ RICARDO SOUZA DE ALMEIDA", "faltas": 14.0, "presenca": 86.0}, {"nome": "LUIZA HELENA GONCALVES PIROTA", "faltas": 0.0, "presenca": 100.0}, {"nome": "MARIA CLARA HEINST DA SILVA", "faltas": 10.0, "presenca": 90.0}, {"nome": "MARIA FERNANDA FERREIRA SANTOS", "faltas": 2.0, "presenca": 98.0}, {"nome": "MARIANE MARQUES SANTANA BELASCO", "faltas": 3.0, "presenca": 97.0}, {"nome": "MATEUS CASTRO DE SOUZA", "faltas": 4.0, "presenca": 96.0}, {"nome": "OTAVIO FERNANDES DA SILVA", "faltas": 6.0, "presenca": 94.0}, {"nome": "TAUANE RIBEIRO BARDELLA", "faltas": 7.0, "presenca": 93.0}, {"nome": "YASMIN COSTA SILVA", "faltas": 14.0, "presenca": 86.0}], "3ª série B": [{"nome": "ANA BEATRIZ PAULANI PEREIRA", "faltas": 22.0, "presenca": 78.0}, {"nome": "ANA LARA CALLEGARI LOPES", "faltas": 13.0, "presenca": 87.0}, {"nome": "CAMILI DE ANGELI VIEIRA", "faltas": 9.0, "presenca": 91.0}, {"nome": "CARLOS EDUARDO SILVA CORRÊA", "faltas": 24.0, "presenca": 76.0}, {"nome": "CAROLLAYNE CALLEGARI GONDÉK DE OLIVEIRA", "faltas": 20.0, "presenca": 80.0}, {"nome": "DANIELA MARIA CARDOSO SILVA", "faltas": 9.0, "presenca": 91.0}, {"nome": "EDUARDA OLIVEIRA DOS SANTOS", "faltas": 10.0, "presenca": 90.0}, {"nome": "FELIPE GOMES DA COSTA", "faltas": 1.0, "presenca": 99.0}, {"nome": "JORGE RAFAEL SIQUEIRA DA SILVA", "faltas": 1.0, "presenca": 99.0}, {"nome": "KATARINA DOS ANJOS DRUMOND SILVA", "faltas": 18.0, "presenca": 82.0}, {"nome": "KAUÃ VINÍCIOS DE OLIVEIRA", "faltas": 7.0, "presenca": 93.0}, {"nome": "LUCAS HENRIQUE RIBEIRO DA SILVA", "faltas": 17.0, "presenca": 83.0}, {"nome": "PEDRO AUGUSTO RIBEIRO LOPES", "faltas": 17.0, "presenca": 83.0}, {"nome": "PEDRO LUCAS REZENDE DOS SANTOS", "faltas": 11.0, "presenca": 89.0}, {"nome": "TAFNES VITÓRIA ALVES BEATO", "faltas": 10.0, "presenca": 90.0}, {"nome": "VINÍCIUS FERREIRA BEATO", "faltas": 43.0, "presenca": 57.0}, {"nome": "YASMIM SUÉLI DOS SANTOS", "faltas": 5.0, "presenca": 95.0}], "8º ano A": [{"nome": "ANA CLARA DE SELES", "faltas": 4.0, "presenca": 96.0}, {"nome": "ANA JÚLIA DA SILVA PAIVA", "faltas": 0.0, "presenca": 100.0}, {"nome": "ARTUR VINICIOS DE OLIVEIRA", "faltas": 7.0, "presenca": 93.0}, {"nome": "CLARISSE VINHANSKI DINIZ", "faltas": 0.0, "presenca": 100.0}, {"nome": "DÉBORA FERNANDA PELEGRINO DE SOUZA", "faltas": 8.0, "presenca": 92.0}, {"nome": "ELISA NOSSA FREDRERICH", "faltas": 0.0, "presenca": 100.0}, {"nome": "FELIPE DOS SANTOS BUENO", "faltas": 2.0, "presenca": 98.0}, {"nome": "FELIPE DOURADO RUBIO", "faltas": 6.0, "presenca": 94.0}, {"nome": "FERNANDO HENRIQUE GARRIDO", "faltas": 3.0, "presenca": 97.0}, {"nome": "GUILHERME DE SOUZA BONFIM", "faltas": 7.0, "presenca": 93.0}, {"nome": "GUILHERME RIBEIRO ESCABORA", "faltas": 1.0, "presenca": 99.0}, {"nome": "IASMYN VITORIA SILVA DE FREITAS", "faltas": 4.0, "presenca": 96.0}, {"nome": "ISAAC OLIVEIRA LEITE", "faltas": 1.0, "presenca": 99.0}, {"nome": "IZADORA FERNANDES VITORIANO", "faltas": 10.0, "presenca": 90.0}, {"nome": "JOAO GUILHERME RIBEIRO GOMES", "faltas": 5.0, "presenca": 95.0}, {"nome": "JOAO LUCAS DA SILVA", "faltas": 26.0, "presenca": 74.0}, {"nome": "JULIA LOPES NOGUEIRA", "faltas": 1.0, "presenca": 99.0}, {"nome": "KARYNE DOTAS COLODINO", "faltas": 3.0, "presenca": 97.0}, {"nome": "MANUELLA DA SILVA RIBEIRO", "faltas": 4.0, "presenca": 96.0}, {"nome": "MANUELLA DOS SANTOS RIBEIRO", "faltas": 8.0, "presenca": 92.0}, {"nome": "MARIA EDUARDA BERGANTIN ZONTA", "faltas": 8.0, "presenca": 92.0}, {"nome": "MARIA EDUARDA PAZ MATIAS", "faltas": 0.0, "presenca": 100.0}, {"nome": "MARIA FERNANDA DE OLIVEIRA SILVA", "faltas": 0.0, "presenca": 100.0}, {"nome": "MELISSA MARIA SILVA", "faltas": 1.0, "presenca": 99.0}, {"nome": "MIGUEL PALHARES RAMOS", "faltas": 1.0, "presenca": 99.0}, {"nome": "PAULO CESAR SANTOS CARDOSO", "faltas": 5.0, "presenca": 95.0}, {"nome": "PAULO RYUKI SUZUKI NAGATA", "faltas": 10.0, "presenca": 90.0}, {"nome": "SOPHIA LARA DE OLIVEIRA", "faltas": 5.0, "presenca": 95.0}, {"nome": "TAUA MATEUS CRUZ SIQUEIRA", "faltas": 11.0, "presenca": 89.0}, {"nome": "TIAGO SANTOS DE JESUS JUNIOR", "faltas": 18.0, "presenca": 82.0}, {"nome": "VALENTINA DOURADO MARINO", "faltas": 12.0, "presenca": 88.0}, {"nome": "WESLEY DIOGO BRANCALHONI VIEIRA", "faltas": 17.0, "presenca": 83.0}], "2ª série A": [{"nome": "ANA CLARA MOREIRA DE LIMA", "faltas": 9.0, "presenca": 91.0}, {"nome": "ANA JULIA DA SILVA", "faltas": 10.0, "presenca": 90.0}, {"nome": "ANTONIO PYETRO OLIVEIRA DA SILVA", "faltas": 13.0, "presenca": 87.0}, {"nome": "BIANCA DOS SANTOS CARDOSO BRAGA", "faltas": 5.0, "presenca": 95.0}, {"nome": "DAVI FERNANDO INÁCIO", "faltas": 4.0, "presenca": 96.0}, {"nome": "ELOÁ CONSTANTINO DE SOUZA", "faltas": 10.0, "presenca": 90.0}, {"nome": "ELOÍZA DOS SANTOS MALAVAZI", "faltas": 16.0, "presenca": 84.0}, {"nome": "EMANUELE DE OLIVEIRA VICK", "faltas": 6.0, "presenca": 94.0}, {"nome": "FELIPE DE OLIVEIRA DIAS", "faltas": 11.0, "presenca": 89.0}, {"nome": "FERNANDA MARIA DA SILVA", "faltas": 4.0, "presenca": 96.0}, {"nome": "GABRIELLY DA SILVA RIBEIRO", "faltas": 1.0, "presenca": 99.0}, {"nome": "GUILHERME MACIEL GOBBI", "faltas": 4.0, "presenca": 96.0}, {"nome": "ISABELY RODRIGUES AYUB DE OLIVEIRA", "faltas": 2.0, "presenca": 98.0}, {"nome": "JAQUELINE MACIEL AGOSTINHO", "faltas": 0.0, "presenca": 100.0}, {"nome": "JOAO GABRIEL LOPES DE SOUZA", "faltas": 3.0, "presenca": 97.0}, {"nome": "JORGE ELIAS DO CARMO LOPES", "faltas": 3.0, "presenca": 97.0}, {"nome": "JOSÉ ANTONIO VIARO", "faltas": 18.0, "presenca": 82.0}, {"nome": "JOÃO VITOR CARDOSO PEREIRA", "faltas": 10.0, "presenca": 90.0}, {"nome": "LEONARDO PEREIRA MARQUES", "faltas": 16.0, "presenca": 84.0}, {"nome": "LETÍCIA RIBEIRO DA SILVA", "faltas": 5.0, "presenca": 95.0}, {"nome": "LUAN FERNANDES DE REZENDE", "faltas": 7.0, "presenca": 93.0}, {"nome": "MAIKON ANTONIO SILVA", "faltas": 4.0, "presenca": 96.0}, {"nome": "MARIANA ESTEFANY BEZERRA DOS SANTOS", "faltas": 10.0, "presenca": 90.0}, {"nome": "MARIO GABRIEL LOIS", "faltas": 2.0, "presenca": 98.0}, {"nome": "PABLO DA SILVA", "faltas": 6.0, "presenca": 94.0}, {"nome": "RAUL MARONA PARRA", "faltas": 1.0, "presenca": 99.0}, {"nome": "RIAN RODRIGO DIAS PEREIRA", "faltas": 3.0, "presenca": 97.0}, {"nome": "VICTOR HUGO SILVA", "faltas": 8.0, "presenca": 92.0}, {"nome": "VITÓRIA APARECIDA DE SOUZA", "faltas": 7.0, "presenca": 93.0}, {"nome": "VITÓRIA DOS SANTOS DE JESUS", "faltas": 5.0, "presenca": 95.0}], "1ª série A": [{"nome": "ANA JULIA PEREIRA DOS SANTOS", "faltas": 6.0, "presenca": 94.0}, {"nome": "ANA LAURA CARVALHO LIMA", "faltas": 4.0, "presenca": 96.0}, {"nome": "ANA LUÍSA LOQUETE", "faltas": 1.0, "presenca": 99.0}, {"nome": "DIOGO DE SOUZA CORREA", "faltas": 2.0, "presenca": 98.0}, {"nome": "EMANUEL BISPO FERREIRA", "faltas": 3.0, "presenca": 97.0}, {"nome": "EMILLY NICOLI PIRES REMOLLI BRITO", "faltas": 2.0, "presenca": 98.0}, {"nome": "ENZO HENRIQUE DOS SANTOS DIAS", "faltas": 5.0, "presenca": 95.0}, {"nome": "FABIANO FERNANDES RIBEIRO JUNIOR", "faltas": 2.0, "presenca": 98.0}, {"nome": "GEMILSON LOPES DE SOUZA", "faltas": 23.0, "presenca": 77.0}, {"nome": "GEOVANNA DOS SANTOS FERREIRA", "faltas": 10.0, "presenca": 90.0}, {"nome": "GRASIELE DOS SANTOS CARDOSO", "faltas": 14.0, "presenca": 86.0}, {"nome": "INAIÊ BERTINI DE CAMPOS", "faltas": 1.0, "presenca": 99.0}, {"nome": "IZADORA MARIA ALVES FERREIRA", "faltas": 8.0, "presenca": 92.0}, {"nome": "JULIA BERNARDINI FERREIRA", "faltas": 6.0, "presenca": 94.0}, {"nome": "KAUÃ CESAR MELERO", "faltas": 6.0, "presenca": 94.0}, {"nome": "KAYO DOTAS COLODINO", "faltas": 1.0, "presenca": 99.0}, {"nome": "LAYANE ELISA DOS SANTOS", "faltas": 1.0, "presenca": 99.0}, {"nome": "LAÍS SUÉLI DOS SANTOS", "faltas": 6.0, "presenca": 94.0}, {"nome": "LUARA CONSTANTINO CALDEIRA", "faltas": 6.0, "presenca": 94.0}, {"nome": "MARIA CLARA RODRIGUES DO CARMO SANTOS SILVA", "faltas": 12.0, "presenca": 88.0}, {"nome": "MARIA EDUARDA SOUZA DE MORAES", "faltas": 1.0, "presenca": 99.0}, {"nome": "MIGUEL ANTÔNIO DUTRA WARTHMANN", "faltas": 12.0, "presenca": 88.0}, {"nome": "MIGUEL SANTOS RIBEIRO", "faltas": 3.0, "presenca": 97.0}, {"nome": "MURIELY CHAGAS ZENARDI", "faltas": 1.0, "presenca": 99.0}, {"nome": "NARA BEATRIZ BEZERRA DOS SANTOS", "faltas": 7.0, "presenca": 93.0}, {"nome": "NÍNIVY SILMARA LIMA ADARIAS SOARES", "faltas": 8.0, "presenca": 92.0}, {"nome": "RAFAEL FERREIRA DE AZEVEDO", "faltas": 8.0, "presenca": 92.0}, {"nome": "THIAGO AZEVEDO CINI", "faltas": 6.0, "presenca": 94.0}, {"nome": "THIAGO TARDIOLI SOTELLO", "faltas": 5.0, "presenca": 95.0}, {"nome": "WEMILLIY SAMPAIO DO NASCIMENTO", "faltas": 7.0, "presenca": 93.0}, {"nome": "WENDDY BEATRIZ SOUSA VILASBOAS", "faltas": 3.0, "presenca": 97.0}, {"nome": "ÉRICK BATISTA DE ANDRADE", "faltas": 4.0, "presenca": 96.0}], "7º ano A": [{"nome": "ANA VITORIA DOS SANTOS PAES", "faltas": 6.0, "presenca": 94.0}, {"nome": "ARTHUR VIEIRA OLIVEIRA", "faltas": 10.0, "presenca": 90.0}, {"nome": "BENITO PEROLA SANTIAGO", "faltas": 5.0, "presenca": 95.0}, {"nome": "CAIO LEANDRO GONDEK", "faltas": 10.0, "presenca": 90.0}, {"nome": "CAMILE RODRIGUES BLASQUES PEREIRA DE MELLO", "faltas": 0.0, "presenca": 100.0}, {"nome": "DANIELLY VITORIA BEATO DOS SANTOS", "faltas": 7.0, "presenca": 93.0}, {"nome": "DAVI CORREA DA SILVA", "faltas": 9.0, "presenca": 91.0}, {"nome": "DAVI HENRIQUE VIEIRA DA SILVA", "faltas": 1.0, "presenca": 99.0}, {"nome": "DAVI LUCAS PIROTA FLORENTINO", "faltas": 7.0, "presenca": 93.0}, {"nome": "DEILISDIANE COSTA SANTOS", "faltas": 8.0, "presenca": 92.0}, {"nome": "DOMINIC BRYAN DO AMARAL LIMA", "faltas": 6.0, "presenca": 94.0}, {"nome": "ELIZA GABRIELA PAVANELLI DA SILVA", "faltas": 1.0, "presenca": 99.0}, {"nome": "EMANUEL FRANCHINI MARQUES", "faltas": 7.0, "presenca": 93.0}, {"nome": "EMANUELLI CAROLINE HIPOLITO", "faltas": 11.0, "presenca": 89.0}, {"nome": "FELIPE RODRIGUES CORREA", "faltas": 2.0, "presenca": 98.0}, {"nome": "GABRIEL DA SILVA", "faltas": 1.0, "presenca": 99.0}, {"nome": "GABRIELLY DA SILVA", "faltas": 0.0, "presenca": 100.0}, {"nome": "GUILHERME PYETRO PEREIRA DE AQUINO", "faltas": 7.0, "presenca": 93.0}, {"nome": "HENRIQUE SEVIEIRO MAXIMO", "faltas": 2.0, "presenca": 98.0}, {"nome": "JHEMESON CRUZ SOUZA", "faltas": 3.0, "presenca": 97.0}, {"nome": "JOAO AUGUSTO RESTANI GITTI", "faltas": 1.0, "presenca": 99.0}, {"nome": "LARA CAMILA DE MELO GONÇALVES", "faltas": 1.0, "presenca": 99.0}, {"nome": "LETÍCIA MARIA VIARO", "faltas": 3.0, "presenca": 97.0}, {"nome": "LORENA FERNANDA BUZON QUINTANA", "faltas": 1.0, "presenca": 99.0}, {"nome": "LUCAS FERREIRA MELO", "faltas": 9.0, "presenca": 91.0}, {"nome": "LUIZ MIGUEL RIBEIRO LOPES", "faltas": 4.0, "presenca": 96.0}, {"nome": "MANOELA BEATO DE SOUZA", "faltas": 35.0, "presenca": 65.0}, {"nome": "MARIA EDUARDA TEIXEIRA HORN", "faltas": 10.0, "presenca": 90.0}, {"nome": "MIKAEL PEREIRA TORRES", "faltas": 8.0, "presenca": 92.0}, {"nome": "PEDRO DE CASTRO HENRIQUE", "faltas": 5.0, "presenca": 95.0}, {"nome": "RAFAEL FRANCISCO DA SILVA SANTOS", "faltas": 1.0, "presenca": 99.0}, {"nome": "SAMUEL DOS ANJOS DRUMOND SILVA", "faltas": 12.0, "presenca": 88.0}, {"nome": "SANDRO HENRIQUE DIAS DA SILVA", "faltas": 2.0, "presenca": 98.0}, {"nome": "VERONICA BRAZ RUIZ", "faltas": 4.0, "presenca": 96.0}, {"nome": "YNAHE OLIVEIRA GITI", "faltas": 3.0, "presenca": 97.0}, {"nome": "YSADORA VITORIA COSTA BRITO", "faltas": 1.0, "presenca": 99.0}]};
+  const turmasAlunosPadrao = {"6º ano A": [{"nome": "AGATHA DA SILVA POLICARPO", "faltas": 6.0, "presenca": 94.0}, {"nome": "AMANDA GOMES DA COSTA", "faltas": 0.0, "presenca": 100.0}, {"nome": "ANNA VICTORIA MARIANO DE OLIVEIRA", "faltas": 5.0, "presenca": 95.0}, {"nome": "ANTHONY DE SOUZA TONIM", "faltas": 1.0, "presenca": 99.0}, {"nome": "DIOGO TARDIOLI DA SILVA", "faltas": 3.0, "presenca": 97.0}, {"nome": "ENELIN FERREIRA DA SILVA SANTOS", "faltas": 16.0, "presenca": 84.0}, {"nome": "ESTER PALHARES RAMOS", "faltas": 1.0, "presenca": 99.0}, {"nome": "IGNEZ VITAL MARQUES", "faltas": 11.0, "presenca": 89.0}, {"nome": "JOSE HENRIQUE SILVA DE JESUS", "faltas": 3.0, "presenca": 97.0}, {"nome": "JOÃO EDUARDO DA SILVA", "faltas": 4.0, "presenca": 96.0}, {"nome": "LAVINIA MESCHIARI COLODINO", "faltas": 2.0, "presenca": 98.0}, {"nome": "LIVIA DE MELO MARQUES", "faltas": 3.0, "presenca": 97.0}, {"nome": "LORENA COSTA REYNALDO", "faltas": 6.0, "presenca": 94.0}, {"nome": "LORENA RAICCA BATISTA JUVÊNCIO", "faltas": 18.0, "presenca": 82.0}, {"nome": "MATHEUS DOS SANTOS VIANA", "faltas": 2.0, "presenca": 98.0}, {"nome": "PEDRO MORAIS TEIXEIRA", "faltas": 2.0, "presenca": 98.0}, {"nome": "RYAN SOUZA COLODINO", "faltas": 4.0, "presenca": 96.0}, {"nome": "THAUANY VITORIA CRUZ SIQUEIRA", "faltas": 8.0, "presenca": 92.0}, {"nome": "VINICIUS MARQUES ROQUE", "faltas": 3.0, "presenca": 97.0}], "9º ano A": [{"nome": "ALAN FERNANDO RIBEIRO DOURADO", "faltas": 1.0, "presenca": 99.0}, {"nome": "ANA CLARA BIATO DE SOUZA", "faltas": 2.0, "presenca": 98.0}, {"nome": "ANA JULIA MACIEL GOBBI", "faltas": 5.0, "presenca": 95.0}, {"nome": "ANA LIVIA SILVINO PAIVA", "faltas": 14.0, "presenca": 86.0}, {"nome": "APOLO MARQUES AGOSTINHO", "faltas": 0.0, "presenca": 100.0}, {"nome": "BÁRBARA DE ALMEIDA TEIXEIRA", "faltas": 1.0, "presenca": 99.0}, {"nome": "CHRISTIANO DE SIQUEIRA MOREIRA", "faltas": 1.0, "presenca": 99.0}, {"nome": "DERICK FERREIRA DA SILVA", "faltas": 2.0, "presenca": 98.0}, {"nome": "GABRIEL BIUDES DE CASTRO", "faltas": 10.0, "presenca": 90.0}, {"nome": "GABRIELA MONTEIRO BISPO", "faltas": 5.0, "presenca": 95.0}, {"nome": "GUILHERME VICK DE SOUZA", "faltas": 6.0, "presenca": 94.0}, {"nome": "HELOA DE OLIVEIRA MARQUES", "faltas": 0.0, "presenca": 100.0}, {"nome": "HELOISA MARTINELI DE OLIVEIRA", "faltas": 3.0, "presenca": 97.0}, {"nome": "HENZO DOS SANTOS PEREIRA", "faltas": 6.0, "presenca": 94.0}, {"nome": "HUGO DOMICIANO FRACASSO", "faltas": 18.0, "presenca": 82.0}, {"nome": "ISABELLY GITE DA SILVA", "faltas": 1.0, "presenca": 99.0}, {"nome": "ISAC LUIS PAULO INACIO DOS SANTOS", "faltas": 3.0, "presenca": 97.0}, {"nome": "ISRAEL FELLIPE BERNARDINO REMOLLI CARDOSO", "faltas": 7.0, "presenca": 93.0}, {"nome": "JOAQUIM REIS CASTRO", "faltas": 3.0, "presenca": 97.0}, {"nome": "JOSE MIGUEL MARTINS POSSETTI", "faltas": 0.0, "presenca": 100.0}, {"nome": "KAUAN FERNANDO RIBEIRO MARQUES", "faltas": 7.0, "presenca": 93.0}, {"nome": "KETLEN LUARA DA SILVA LEAL", "faltas": 12.0, "presenca": 88.0}, {"nome": "LUAN VITOR GONDEK DE OLIVEIRA", "faltas": 0.0, "presenca": 100.0}, {"nome": "LUIZ OTAVIO BEATO DA SILVA", "faltas": 6.0, "presenca": 94.0}, {"nome": "MARIA CLARA DAS NEVES ARAUJO", "faltas": 13.0, "presenca": 87.0}, {"nome": "MARIA EDUARDA DA SILVA", "faltas": 2.0, "presenca": 98.0}, {"nome": "MARIA FERNANDA RODRIGUES DO CARMO DOS SANTOS SILVA", "faltas": 15.0, "presenca": 85.0}, {"nome": "MARIA VALLENTINA AROSTI FERREIRA", "faltas": 5.0, "presenca": 95.0}, {"nome": "MATHEUS DE CASTRO HENRIQUE", "faltas": 5.0, "presenca": 95.0}, {"nome": "MAYNARA YNAIE OLIVEIRA SILVA", "faltas": 7.0, "presenca": 93.0}, {"nome": "MELLANY VICTORIA BARBOSA DE SOUZA", "faltas": 5.0, "presenca": 95.0}, {"nome": "RAYSSA SEVIERO DE SOUZA", "faltas": 11.0, "presenca": 89.0}, {"nome": "YASMIM KOLANO DE JESUS", "faltas": 4.0, "presenca": 96.0}], "3ª série A": [{"nome": "ALANA FERNANDA RIBEIRO DOURADO", "faltas": 1.0, "presenca": 99.0}, {"nome": "ALANA SANCHEZ GITTI", "faltas": 7.0, "presenca": 93.0}, {"nome": "ANA JULIA MENDES", "faltas": 8.0, "presenca": 92.0}, {"nome": "DANIEL MONTEIRO BISPO", "faltas": 13.0, "presenca": 87.0}, {"nome": "DAYVID VINICIUS DA SILVA PAIVA", "faltas": 10.0, "presenca": 90.0}, {"nome": "DIONE FERREIRA DIAS", "faltas": 40.0, "presenca": 60.0}, {"nome": "EMANUEL PEROLA SANTIAGO", "faltas": 4.0, "presenca": 96.0}, {"nome": "ESTHER LARA DE OLIVEIRA RODRIGUES", "faltas": 13.0, "presenca": 87.0}, {"nome": "FELIPE RIBEIRO DA SILVA", "faltas": 5.0, "presenca": 95.0}, {"nome": "FERNANDA BARBOSA VITORIANO", "faltas": 10.0, "presenca": 90.0}, {"nome": "HELOÍSA FERREIRA VITORIANO", "faltas": 11.0, "presenca": 89.0}, {"nome": "IURY VITORIANO DE SELES", "faltas": 11.0, "presenca": 89.0}, {"nome": "JENNIFER CRUZ SOUZA", "faltas": 6.0, "presenca": 94.0}, {"nome": "KAMILLY SEVIERO MÁXIMO", "faltas": 7.0, "presenca": 93.0}, {"nome": "LORENA FARIA TARDIOLI", "faltas": 11.0, "presenca": 89.0}, {"nome": "NATÁLIA APARECIDA VIARO", "faltas": 3.0, "presenca": 97.0}, {"nome": "NELSON LUAN ZONTA", "faltas": 21.0, "presenca": 79.0}, {"nome": "PETERSON FERREIRA TARDIOLI", "faltas": 10.0, "presenca": 90.0}, {"nome": "RODRIGO CASELLI SOUZA", "faltas": 8.0, "presenca": 92.0}, {"nome": "VICTOR JÚLIO RODRIGUES DA SILVA", "faltas": 22.0, "presenca": 78.0}, {"nome": "YAGO WILIAM DOMICIANO", "faltas": 14.0, "presenca": 86.0}], "6º ano B": [{"nome": "ALICE VITORIA MENDES DE OLIVEIRA", "faltas": 1.0, "presenca": 99.0}, {"nome": "ANGELICA CHRISTINE CARDOSO DO CARMO", "faltas": 11.0, "presenca": 89.0}, {"nome": "ARTHUR MOREIRA RODRIGUES", "faltas": 0.0, "presenca": 100.0}, {"nome": "BIANCA CALLEGARI PIRES", "faltas": 3.0, "presenca": 97.0}, {"nome": "ENZO GABRIEL DA SILVA MORENO", "faltas": 1.0, "presenca": 99.0}, {"nome": "ESTER RODRIGUES SOUZA", "faltas": 4.0, "presenca": 96.0}, {"nome": "HENRIQUE FARIA CONSTANTINO", "faltas": 1.0, "presenca": 99.0}, {"nome": "KAROLINE MELO ESCOBAR", "faltas": 5.0, "presenca": 95.0}, {"nome": "LUIZ RICARDO SOUZA DE ALMEIDA", "faltas": 14.0, "presenca": 86.0}, {"nome": "LUIZA HELENA GONCALVES PIROTA", "faltas": 0.0, "presenca": 100.0}, {"nome": "MARIA CLARA HEINST DA SILVA", "faltas": 10.0, "presenca": 90.0}, {"nome": "MARIA FERNANDA FERREIRA SANTOS", "faltas": 2.0, "presenca": 98.0}, {"nome": "MARIANE MARQUES SANTANA BELASCO", "faltas": 3.0, "presenca": 97.0}, {"nome": "MATEUS CASTRO DE SOUZA", "faltas": 4.0, "presenca": 96.0}, {"nome": "OTAVIO FERNANDES DA SILVA", "faltas": 6.0, "presenca": 94.0}, {"nome": "TAUANE RIBEIRO BARDELLA", "faltas": 7.0, "presenca": 93.0}, {"nome": "YASMIN COSTA SILVA", "faltas": 14.0, "presenca": 86.0}], "3ª série B": [{"nome": "ANA BEATRIZ PAULANI PEREIRA", "faltas": 22.0, "presenca": 78.0}, {"nome": "ANA LARA CALLEGARI LOPES", "faltas": 13.0, "presenca": 87.0}, {"nome": "CAMILI DE ANGELI VIEIRA", "faltas": 9.0, "presenca": 91.0}, {"nome": "CARLOS EDUARDO SILVA CORRÊA", "faltas": 24.0, "presenca": 76.0}, {"nome": "CAROLLAYNE CALLEGARI GONDÉK DE OLIVEIRA", "faltas": 20.0, "presenca": 80.0}, {"nome": "DANIELA MARIA CARDOSO SILVA", "faltas": 9.0, "presenca": 91.0}, {"nome": "EDUARDA OLIVEIRA DOS SANTOS", "faltas": 10.0, "presenca": 90.0}, {"nome": "FELIPE GOMES DA COSTA", "faltas": 1.0, "presenca": 99.0}, {"nome": "JORGE RAFAEL SIQUEIRA DA SILVA", "faltas": 1.0, "presenca": 99.0}, {"nome": "KATARINA DOS ANJOS DRUMOND SILVA", "faltas": 18.0, "presenca": 82.0}, {"nome": "KAUÃ VINÍCIOS DE OLIVEIRA", "faltas": 7.0, "presenca": 93.0}, {"nome": "LUCAS HENRIQUE RIBEIRO DA SILVA", "faltas": 17.0, "presenca": 83.0}, {"nome": "PEDRO AUGUSTO RIBEIRO LOPES", "faltas": 17.0, "presenca": 83.0}, {"nome": "PEDRO LUCAS REZENDE DOS SANTOS", "faltas": 11.0, "presenca": 89.0}, {"nome": "TAFNES VITÓRIA ALVES BEATO", "faltas": 10.0, "presenca": 90.0}, {"nome": "VINÍCIUS FERREIRA BEATO", "faltas": 43.0, "presenca": 57.0}, {"nome": "YASMIM SUÉLI DOS SANTOS", "faltas": 5.0, "presenca": 95.0}], "8º ano A": [{"nome": "ANA CLARA DE SELES", "faltas": 4.0, "presenca": 96.0}, {"nome": "ANA JÚLIA DA SILVA PAIVA", "faltas": 0.0, "presenca": 100.0}, {"nome": "ARTUR VINICIOS DE OLIVEIRA", "faltas": 7.0, "presenca": 93.0}, {"nome": "CLARISSE VINHANSKI DINIZ", "faltas": 0.0, "presenca": 100.0}, {"nome": "DÉBORA FERNANDA PELEGRINO DE SOUZA", "faltas": 8.0, "presenca": 92.0}, {"nome": "ELISA NOSSA FREDRERICH", "faltas": 0.0, "presenca": 100.0}, {"nome": "FELIPE DOS SANTOS BUENO", "faltas": 2.0, "presenca": 98.0}, {"nome": "FELIPE DOURADO RUBIO", "faltas": 6.0, "presenca": 94.0}, {"nome": "FERNANDO HENRIQUE GARRIDO", "faltas": 3.0, "presenca": 97.0}, {"nome": "GUILHERME DE SOUZA BONFIM", "faltas": 7.0, "presenca": 93.0}, {"nome": "GUILHERME RIBEIRO ESCABORA", "faltas": 1.0, "presenca": 99.0}, {"nome": "IASMYN VITORIA SILVA DE FREITAS", "faltas": 4.0, "presenca": 96.0}, {"nome": "ISAAC OLIVEIRA LEITE", "faltas": 1.0, "presenca": 99.0}, {"nome": "IZADORA FERNANDES VITORIANO", "faltas": 10.0, "presenca": 90.0}, {"nome": "JOAO GUILHERME RIBEIRO GOMES", "faltas": 5.0, "presenca": 95.0}, {"nome": "JOAO LUCAS DA SILVA", "faltas": 26.0, "presenca": 74.0}, {"nome": "JULIA LOPES NOGUEIRA", "faltas": 1.0, "presenca": 99.0}, {"nome": "KARYNE DOTAS COLODINO", "faltas": 3.0, "presenca": 97.0}, {"nome": "MANUELLA DA SILVA RIBEIRO", "faltas": 4.0, "presenca": 96.0}, {"nome": "MANUELLA DOS SANTOS RIBEIRO", "faltas": 8.0, "presenca": 92.0}, {"nome": "MARIA EDUARDA BERGANTIN ZONTA", "faltas": 8.0, "presenca": 92.0}, {"nome": "MARIA EDUARDA PAZ MATIAS", "faltas": 0.0, "presenca": 100.0}, {"nome": "MARIA FERNANDA DE OLIVEIRA SILVA", "faltas": 0.0, "presenca": 100.0}, {"nome": "MELISSA MARIA SILVA", "faltas": 1.0, "presenca": 99.0}, {"nome": "MIGUEL PALHARES RAMOS", "faltas": 1.0, "presenca": 99.0}, {"nome": "PAULO CESAR SANTOS CARDOSO", "faltas": 5.0, "presenca": 95.0}, {"nome": "PAULO RYUKI SUZUKI NAGATA", "faltas": 10.0, "presenca": 90.0}, {"nome": "SOPHIA LARA DE OLIVEIRA", "faltas": 5.0, "presenca": 95.0}, {"nome": "TAUA MATEUS CRUZ SIQUEIRA", "faltas": 11.0, "presenca": 89.0}, {"nome": "TIAGO SANTOS DE JESUS JUNIOR", "faltas": 18.0, "presenca": 82.0}, {"nome": "VALENTINA DOURADO MARINO", "faltas": 12.0, "presenca": 88.0}, {"nome": "WESLEY DIOGO BRANCALHONI VIEIRA", "faltas": 17.0, "presenca": 83.0}], "2ª série A": [{"nome": "ANA CLARA MOREIRA DE LIMA", "faltas": 9.0, "presenca": 91.0}, {"nome": "ANA JULIA DA SILVA", "faltas": 10.0, "presenca": 90.0}, {"nome": "ANTONIO PYETRO OLIVEIRA DA SILVA", "faltas": 13.0, "presenca": 87.0}, {"nome": "BIANCA DOS SANTOS CARDOSO BRAGA", "faltas": 5.0, "presenca": 95.0}, {"nome": "DAVI FERNANDO INÁCIO", "faltas": 4.0, "presenca": 96.0}, {"nome": "ELOÁ CONSTANTINO DE SOUZA", "faltas": 10.0, "presenca": 90.0}, {"nome": "ELOÍZA DOS SANTOS MALAVAZI", "faltas": 16.0, "presenca": 84.0}, {"nome": "EMANUELE DE OLIVEIRA VICK", "faltas": 6.0, "presenca": 94.0}, {"nome": "FELIPE DE OLIVEIRA DIAS", "faltas": 11.0, "presenca": 89.0}, {"nome": "FERNANDA MARIA DA SILVA", "faltas": 4.0, "presenca": 96.0}, {"nome": "GABRIELLY DA SILVA RIBEIRO", "faltas": 1.0, "presenca": 99.0}, {"nome": "GUILHERME MACIEL GOBBI", "faltas": 4.0, "presenca": 96.0}, {"nome": "ISABELY RODRIGUES AYUB DE OLIVEIRA", "faltas": 2.0, "presenca": 98.0}, {"nome": "JAQUELINE MACIEL AGOSTINHO", "faltas": 0.0, "presenca": 100.0}, {"nome": "JOAO GABRIEL LOPES DE SOUZA", "faltas": 3.0, "presenca": 97.0}, {"nome": "JORGE ELIAS DO CARMO LOPES", "faltas": 3.0, "presenca": 97.0}, {"nome": "JOSÉ ANTONIO VIARO", "faltas": 18.0, "presenca": 82.0}, {"nome": "JOÃO VITOR CARDOSO PEREIRA", "faltas": 10.0, "presenca": 90.0}, {"nome": "LEONARDO PEREIRA MARQUES", "faltas": 16.0, "presenca": 84.0}, {"nome": "LETÍCIA RIBEIRO DA SILVA", "faltas": 5.0, "presenca": 95.0}, {"nome": "LUAN FERNANDES DE REZENDE", "faltas": 7.0, "presenca": 93.0}, {"nome": "MAIKON ANTONIO SILVA", "faltas": 4.0, "presenca": 96.0}, {"nome": "MARIANA ESTEFANY BEZERRA DOS SANTOS", "faltas": 10.0, "presenca": 90.0}, {"nome": "MARIO GABRIEL LOIS", "faltas": 2.0, "presenca": 98.0}, {"nome": "PABLO DA SILVA", "faltas": 6.0, "presenca": 94.0}, {"nome": "RAUL MARONA PARRA", "faltas": 1.0, "presenca": 99.0}, {"nome": "RIAN RODRIGO DIAS PEREIRA", "faltas": 3.0, "presenca": 97.0}, {"nome": "VICTOR HUGO SILVA", "faltas": 8.0, "presenca": 92.0}, {"nome": "VITÓRIA APARECIDA DE SOUZA", "faltas": 7.0, "presenca": 93.0}, {"nome": "VITÓRIA DOS SANTOS DE JESUS", "faltas": 5.0, "presenca": 95.0}], "1ª série A": [{"nome": "ANA JULIA PEREIRA DOS SANTOS", "faltas": 6.0, "presenca": 94.0}, {"nome": "ANA LAURA CARVALHO LIMA", "faltas": 4.0, "presenca": 96.0}, {"nome": "ANA LUÍSA LOQUETE", "faltas": 1.0, "presenca": 99.0}, {"nome": "DIOGO DE SOUZA CORREA", "faltas": 2.0, "presenca": 98.0}, {"nome": "EMANUEL BISPO FERREIRA", "faltas": 3.0, "presenca": 97.0}, {"nome": "EMILLY NICOLI PIRES REMOLLI BRITO", "faltas": 2.0, "presenca": 98.0}, {"nome": "ENZO HENRIQUE DOS SANTOS DIAS", "faltas": 5.0, "presenca": 95.0}, {"nome": "FABIANO FERNANDES RIBEIRO JUNIOR", "faltas": 2.0, "presenca": 98.0}, {"nome": "GEMILSON LOPES DE SOUZA", "faltas": 23.0, "presenca": 77.0}, {"nome": "GEOVANNA DOS SANTOS FERREIRA", "faltas": 10.0, "presenca": 90.0}, {"nome": "GRASIELE DOS SANTOS CARDOSO", "faltas": 14.0, "presenca": 86.0}, {"nome": "INAIÊ BERTINI DE CAMPOS", "faltas": 1.0, "presenca": 99.0}, {"nome": "IZADORA MARIA ALVES FERREIRA", "faltas": 8.0, "presenca": 92.0}, {"nome": "JULIA BERNARDINI FERREIRA", "faltas": 6.0, "presenca": 94.0}, {"nome": "KAUÃ CESAR MELERO", "faltas": 6.0, "presenca": 94.0}, {"nome": "KAYO DOTAS COLODINO", "faltas": 1.0, "presenca": 99.0}, {"nome": "LAYANE ELISA DOS SANTOS", "faltas": 1.0, "presenca": 99.0}, {"nome": "LAÍS SUÉLI DOS SANTOS", "faltas": 6.0, "presenca": 94.0}, {"nome": "LUARA CONSTANTINO CALDEIRA", "faltas": 6.0, "presenca": 94.0}, {"nome": "MARIA CLARA RODRIGUES DO CARMO SANTOS SILVA", "faltas": 12.0, "presenca": 88.0}, {"nome": "MARIA EDUARDA SOUZA DE MORAES", "faltas": 1.0, "presenca": 99.0}, {"nome": "MIGUEL ANTÔNIO DUTRA WARTHMANN", "faltas": 12.0, "presenca": 88.0}, {"nome": "MIGUEL SANTOS RIBEIRO", "faltas": 3.0, "presenca": 97.0}, {"nome": "MURIELY CHAGAS ZENARDI", "faltas": 1.0, "presenca": 99.0}, {"nome": "NARA BEATRIZ BEZERRA DOS SANTOS", "faltas": 7.0, "presenca": 93.0}, {"nome": "NÍNIVY SILMARA LIMA ADARIAS SOARES", "faltas": 8.0, "presenca": 92.0}, {"nome": "RAFAEL FERREIRA DE AZEVEDO", "faltas": 8.0, "presenca": 92.0}, {"nome": "THIAGO AZEVEDO CINI", "faltas": 6.0, "presenca": 94.0}, {"nome": "THIAGO TARDIOLI SOTELLO", "faltas": 5.0, "presenca": 95.0}, {"nome": "WEMILLIY SAMPAIO DO NASCIMENTO", "faltas": 7.0, "presenca": 93.0}, {"nome": "WENDDY BEATRIZ SOUSA VILASBOAS", "faltas": 3.0, "presenca": 97.0}, {"nome": "ÉRICK BATISTA DE ANDRADE", "faltas": 4.0, "presenca": 96.0}], "7º ano A": [{"nome": "ANA VITORIA DOS SANTOS PAES", "faltas": 6.0, "presenca": 94.0}, {"nome": "ARTHUR VIEIRA OLIVEIRA", "faltas": 10.0, "presenca": 90.0}, {"nome": "BENITO PEROLA SANTIAGO", "faltas": 5.0, "presenca": 95.0}, {"nome": "CAIO LEANDRO GONDEK", "faltas": 10.0, "presenca": 90.0}, {"nome": "CAMILE RODRIGUES BLASQUES PEREIRA DE MELLO", "faltas": 0.0, "presenca": 100.0}, {"nome": "DANIELLY VITORIA BEATO DOS SANTOS", "faltas": 7.0, "presenca": 93.0}, {"nome": "DAVI CORREA DA SILVA", "faltas": 9.0, "presenca": 91.0}, {"nome": "DAVI HENRIQUE VIEIRA DA SILVA", "faltas": 1.0, "presenca": 99.0}, {"nome": "DAVI LUCAS PIROTA FLORENTINO", "faltas": 7.0, "presenca": 93.0}, {"nome": "DEILISDIANE COSTA SANTOS", "faltas": 8.0, "presenca": 92.0}, {"nome": "DOMINIC BRYAN DO AMARAL LIMA", "faltas": 6.0, "presenca": 94.0}, {"nome": "ELIZA GABRIELA PAVANELLI DA SILVA", "faltas": 1.0, "presenca": 99.0}, {"nome": "EMANUEL FRANCHINI MARQUES", "faltas": 7.0, "presenca": 93.0}, {"nome": "EMANUELLI CAROLINE HIPOLITO", "faltas": 11.0, "presenca": 89.0}, {"nome": "FELIPE RODRIGUES CORREA", "faltas": 2.0, "presenca": 98.0}, {"nome": "GABRIEL DA SILVA", "faltas": 1.0, "presenca": 99.0}, {"nome": "GABRIELLY DA SILVA", "faltas": 0.0, "presenca": 100.0}, {"nome": "GUILHERME PYETRO PEREIRA DE AQUINO", "faltas": 7.0, "presenca": 93.0}, {"nome": "HENRIQUE SEVIEIRO MAXIMO", "faltas": 2.0, "presenca": 98.0}, {"nome": "JHEMESON CRUZ SOUZA", "faltas": 3.0, "presenca": 97.0}, {"nome": "JOAO AUGUSTO RESTANI GITTI", "faltas": 1.0, "presenca": 99.0}, {"nome": "LARA CAMILA DE MELO GONÇALVES", "faltas": 1.0, "presenca": 99.0}, {"nome": "LETÍCIA MARIA VIARO", "faltas": 3.0, "presenca": 97.0}, {"nome": "LORENA FERNANDA BUZON QUINTANA", "faltas": 1.0, "presenca": 99.0}, {"nome": "LUCAS FERREIRA MELO", "faltas": 9.0, "presenca": 91.0}, {"nome": "LUIZ MIGUEL RIBEIRO LOPES", "faltas": 4.0, "presenca": 96.0}, {"nome": "MANOELA BEATO DE SOUZA", "faltas": 35.0, "presenca": 65.0}, {"nome": "MARIA EDUARDA TEIXEIRA HORN", "faltas": 10.0, "presenca": 90.0}, {"nome": "MIKAEL PEREIRA TORRES", "faltas": 8.0, "presenca": 92.0}, {"nome": "PEDRO DE CASTRO HENRIQUE", "faltas": 5.0, "presenca": 95.0}, {"nome": "RAFAEL FRANCISCO DA SILVA SANTOS", "faltas": 1.0, "presenca": 99.0}, {"nome": "SAMUEL DOS ANJOS DRUMOND SILVA", "faltas": 12.0, "presenca": 88.0}, {"nome": "SANDRO HENRIQUE DIAS DA SILVA", "faltas": 2.0, "presenca": 98.0}, {"nome": "VERONICA BRAZ RUIZ", "faltas": 4.0, "presenca": 96.0}, {"nome": "YNAHE OLIVEIRA GITI", "faltas": 3.0, "presenca": 97.0}, {"nome": "YSADORA VITORIA COSTA BRITO", "faltas": 1.0, "presenca": 99.0}]};
+
+  // BASE DINÂMICA DE ESTUDANTES (SALVA NO NAVEGADOR LOCAL)
+  let turmasAlunos = JSON.parse(JSON.stringify(turmasAlunosPadrao));
+
+  // CALENDÁRIO PADRÃO DOS BIMESTRES (2026) - EDITÁVEL NA ABA DE CONFIGURAÇÕES
+  const configBimestresPadrao = {
+    anoLetivo: 2026,
+    bimestres: {
+      "1º Bimestre": { inicio: "2026-02-02", fim: "2026-04-15" },
+      "2º Bimestre": { inicio: "2026-04-16", fim: "2026-07-03" },
+      "3º Bimestre": { inicio: "2026-07-27", fim: "2026-10-02" },
+      "4º Bimestre": { inicio: "2026-10-12", fim: "2026-12-18" }
+    }
+  };
+
+  let configBimestres = JSON.parse(JSON.stringify(configBimestresPadrao));
+
 
   // DISCIPLINAS POR TURMA
   const disciplinasPorTurma = {
@@ -845,377 +1184,781 @@
     ]
   };
 
-  // BANCO DE TÓPICOS AMPLIADO E SEPARADO POR ETAPA (EF II vs. EM) ALINHADO À SEDUC-SP
-  const bancoTopicosGerais = {
+  // BANCO DE TÓPICOS ESTRUTURADO POR BIMESTRE (1º AO 4º) E ETAPA (EF II vs. EM) - CURRÍCULO PAULISTA SEDUC-SP
+  const bancoTopicosPorBimestre = {
     // --- ENSINO FUNDAMENTAL II (6º ao 9º Ano) ---
-    "Língua Portuguesa_EF": [
-      "1. Leitura e Interpretação de Textos Narrativos, Crônicas e Poemas",
-      "2. Gêneros Textuais: Notícia, Reportagem, Entrevista, Carta e Conto",
-      "3. Ortografia Oficial, Acentuação Gráfica e Uso da Pontuação",
-      "4. Classes de Palavras (Substantivo, Adjetivo, Artigo, Numeral e Pronome)",
-      "5. Verbos: Tempos, Modos Verbais e Conjugação Regular/Irregular",
-      "6. Advérbios, Preposições, Conjunções e Interjeições",
-      "7. Sintaxe do Período Simples: Sujeito, Predicado e Complementos Verbais",
-      "8. Coesão e Coerência Textual: Conectivos e Pronomes Relativos",
-      "9. Figuras de Linguagem (Metáfora, Comparação, Personificação, Hipérbole e Ironia)",
-      "10. Variação Linguística, Formalidade/Informalidade e Preconceito Linguístico",
-      "11. Leitura Crítica de Textos Multissemióticos, Charges, Tirinhas e Infográficos",
-      "12. Gêneros Argumentativos: Artigo de Opinião, Resenha Crítica e Debate Regrado",
-      "13. Produção Textual: Narrativa de Enigma, Relato Pessoal e Parágrafo Argumentativo",
-      "14. Estrutura e Formação das Palavras (Derivação e Composição)"
-    ],
-    "Matemática_EF": [
-      "1. Operações Fundamentais com Números Naturais, Inteiros e Racionais",
-      "2. Múltiplos, Divisores, Critérios de Divisibilidade, MMC e MDC",
-      "3. Frações, Números Decimais, Dízimas Periódicas e Porcentagem",
-      "4. Potenciação, Radiciação, Notação Científica e Expressões Numéricas",
-      "5. Expressões Algébricas, Monômios, Polinômios e Produtos Notáveis",
-      "6. Equações e Inequações do 1º Grau com uma e duas incógnitas",
-      "7. Razão, Proporção, Grandezas Direta/Inversamente Proporcionais e Regra de Três",
-      "8. Geometria Plana: Ângulos, Retas Paralelas, Triângulos e Quadriláteros",
-      "9. Cálculo de Perímetro, Área de Figuras Planas e Conversão de Unidades de Medida",
-      "10. Volume de Blocos Retangulares, Cilindros e Capacidade (Litros/m³)",
-      "11. Equações do 2º Grau e Relações Métricas / Teorema de Pitágoras (8º e 9º ano)",
-      "12. Plano Cartesiano, Simetria e Transformações Geométricas",
-      "13. Leitura e Interpretação de Gráficos de Barras, Linhas, Setores e Tabelas",
-      "14. Probabilidade Simples, Espaço Amostral e Estatística Descritiva (Média, Moda e Mediana)"
-    ],
-    "Ciências": [
-      "1. Célula: Unidade Fundamental da Vida, Organelas e Níveis de Organização",
-      "2. Sistemas do Corpo Humano: Digestório, Respiratório, Circulatório e Excretor",
-      "3. Sistema Nervoso, Sistema Endócrino e Coordenação das Funções Vitais",
-      "4. Sistema Locomotor (Ossos e Músculos) e Órgãos dos Sentidos",
-      "5. Matéria, Estados Físicos, Mudanças de Estado e Propriedades Gerais/Específicas",
-      "6. Substâncias Puras, Misturas Homogêneas/Heterogêneas e Separação de Misturas",
-      "7. Ecologia: Ecossistemas, Biomas Brasileiros, Cadeias e Teias Alimentares",
-      "8. Relações Ecológicas, Equilíbrio Ambiental e Impactos da Ação Humana",
-      "9. Tabela Periódica, Modelos Atômicos e Reações Químicas Simples",
-      "10. Astronomia: Terra, Lua, Sol, Movimentos da Terra, Estações e Sistema Solar",
-      "11. Fontes de Energia Renováveis, Não Renováveis e Consumo Consciente",
-      "12. Genética Básica, Hereditariedade, Cromossomos e Leis de Mendel",
-      "13. Propriedades da Água, Ar, Solo e Ciclos Biogeoquímicos (Água e Carbono)",
-      "14. Saúde Pública, Saneamento Básico, Vacinas, Vírus, Bactérias e Protozoários"
-    ],
-    "História_EF": [
-      "1. Introdução aos Estudos Históricos, Tempo Histórico e Fontes Históricas",
-      "2. Pré-História (Paleolítico, Neolítico) e Primeiras Civilizações (Mesopotâmia e Egito)",
-      "3. Grécia Antiga: Pólis (Atenas e Esparta), Democracia, Cultura e Mitologia",
-      "4. Roma Antiga: Monarquia, República, Império Romano e Queda de Roma",
-      "5. Idade Média: Feudalismo, Sociedade Estamental, Igreja e Cruzadas",
-      "6. Renascimento Cultural, Reformas Religiosas e Formação das Monarquias Nacionais",
-      "7. Expansão Marítima Europeia, Grandes Navegações e Povos Pré-Colombianos",
-      "8. Brasil Colônia: Economia Açucareira, Mineração, Escravidão e Resistência Quilombola",
-      "9. Iluminismo, Revolução Industrial e Revolução Francesa",
-      "10. Brasil Império: Independência, Primeiro Reinado, Período Regencial e Segundo Reinado",
-      "11. Abolição da Escravatura, Imigração Europeia e Proclamação da República",
-      "12. Brasil República: Primeira República (Café com Leite), Era Vargas e Populismo",
-      "13. Primeira Guerra Mundial, Crise de 1929, Segunda Guerra Mundial e Guerra Fria",
-      "14. Regime Militar no Brasil (1964-1985), Redemocratização e Brasil Contemporâneo"
-    ],
-    "Geografia_EF": [
-      "1. Paisagem, Lugar, Território, Região e Espaço Geográfico",
-      "2. Cartografia Básica: Orientação, Rosa dos Ventos, Escalas e Coordenadas Geográficas",
-      "3. Movimentos da Terra, Fusos Horários e Representações Cartográficas",
-      "4. Estrutura Interna da Terra, Tectônica de Placas, Relevo e Solos",
-      "5. Clima, Tempo Atmosférico, Fatores Climáticos e Biomas Brasileiros",
-      "6. Hidrografia, Ciclo da Água e Principais Bacias Hidrográficas do Brasil",
-      "7. População Mundial e Brasileira: Crescimento Demográfico, Estrutura Etária e Migrações",
-      "8. Espaço Urbano e Espaço Rural no Brasil: Urbanização e Agropecuária",
-      "9. Divisão Regional do Brasil (Regiões do IBGE e Complexos Regionais)",
-      "10. Industrialização Brasileira, Fontes de Energia e Redes de Transporte",
-      "11. América Latina e América Anglo-Saxônica: Aspectos Naturais e Socioeconômicos",
-      "12. Continente Africano: Colonização, Diversidade Cultural e Desafios Atuais",
-      "13. Ásia, Europa e Oceania: Geopolítica, Economia e Aspectos Naturais",
-      "14. Questões Ambientais Globais, Aquecimento Global e Desenvolvimento Sustentável"
-    ],
+    "Língua Portuguesa_EF": {
+      "1º Bimestre": [
+        "1. Leitura e Interpretação de Gêneros Narrativos: Conto, Fábula, Lenda e Crônica",
+        "2. Elementos da Narrativa: Enredo, Personagens, Tempo, Espaço e Foco Narrativo",
+        "3. Ortografia Oficial, Divisão Silábica, Encontros Vocálicos e Acentuação Gráfica",
+        "4. Classes de Palavras Variáveis: Substantivo, Adjetivo, Artigo e Numeral"
+      ],
+      "2º Bimestre": [
+        "1. Gêneros Jornalísticos e Midiáticos: Notícia, Reportagem, Manchete e Entrevista",
+        "2. Leitura Crítica de Textos Multissemióticos: Charges, Tirinhas, Cartuns e Infográficos",
+        "3. Pronomes (Pessoais, Possessivos, Demonstrativos, Indefinidos e Relativos) e Coesão Referencial",
+        "4. Verbos: Estrutura, Tempos, Modos Verbais e Conjugação Regular e Irregular"
+      ],
+      "3º Bimestre": [
+        "1. Gêneros Poéticos e Expressividade: Poema, Cordel, Haicai, Métrica e Rima",
+        "2. Figuras de Linguagem (Metáfora, Comparação, Personificação, Hipérbole, Antítese e Ironia)",
+        "3. Classes Invariáveis (Advérbio, Preposição, Conjunção) e Relações de Sentido",
+        "4. Sintaxe do Período Simples: Termos Essenciais (Sujeito e Predicado) e Complementos"
+      ],
+      "4º Bimestre": [
+        "1. Gêneros Argumentativos: Artigo de Opinião, Carta Aberta, Resenha Crítica e Debate Regrado",
+        "2. Coesão e Coerência Textual: Uso de Conectivos e Articulação de Parágrafos",
+        "3. Variação Linguística (Regional, Social, Histórica) e Combate ao Preconceito Linguístico",
+        "4. Estrutura e Formação das Palavras (Derivação e Composição) e Revisão de Pontuação"
+      ]
+    },
+    "Matemática_EF": {
+      "1º Bimestre": [
+        "1. Sistemas de Numeração, Números Naturais, Inteiros e Racionais na Reta Numérica",
+        "2. Operações Fundamentais, Expressões Numéricas e Resolução de Problemas Cotidianos",
+        "3. Múltiplos, Divisores, Critérios de Divisibilidade, Números Primos, MMC e MDC",
+        "4. Potenciação, Radiciação e Notação Científica"
+      ],
+      "2º Bimestre": [
+        "1. Frações Equivalentes, Comparação e Operações com Frações e Números Decimais",
+        "2. Dízimas Periódicas, Fração Geratriz e Porcentagem Aplicada ao Cotidiano",
+        "3. Razão, Proporção, Grandezas Diretamente e Inversamente Proporcionais",
+        "4. Regra de Três Simples e Composta"
+      ],
+      "3º Bimestre": [
+        "1. Linguagem Algébrica: Variáveis, Expressões Algébricas, Monômios e Polinômios",
+        "2. Produtos Notáveis e Fatoração Algébrica (8º e 9º anos)",
+        "3. Equações e Inequações do 1º Grau com uma e duas incógnitas e Sistemas Lineares",
+        "4. Equações do 2º Grau e Resolução por Fatoração ou Fórmula de Bhaskara (9º ano)"
+      ],
+      "4º Bimestre": [
+        "1. Geometria Plana: Ângulos, Retas Paralelas Cortadas por Transversal, Triângulos e Polígonos",
+        "2. Perímetro, Área de Figuras Planas, Volume de Blocos/Cilindros e Conversão de Medidas",
+        "3. Teorema de Pitágoras, Semelhança de Triângulos e Plano Cartesiano",
+        "4. Probabilidade Simples e Estatística: Leitura de Gráficos, Tabelas, Média, Moda e Mediana"
+      ]
+    },
+    "Ciências": {
+      "1º Bimestre": [
+        "1. Matéria e Energia: Estados Físicos, Mudanças de Estado e Propriedades Gerais/Específicas",
+        "2. Substâncias Puras, Misturas Homogêneas/Heterogêneas e Métodos de Separação de Misturas",
+        "3. Modelos Atômicos, Estrutura da Matéria, Tabela Periódica e Reações Químicas Simples",
+        "4. Fontes de Energia Renováveis, Não Renováveis, Máquinas Simples e Consumo Consciente"
+      ],
+      "2º Bimestre": [
+        "1. Citologia Básica: A Célula como Unidade da Vida, Organelas e Níveis de Organização",
+        "2. Sistemas de Nutrição e Circulação: Digestório, Respiratório, Cardiovascular e Excretor",
+        "3. Sistemas de Integração e Controle: Sistema Nervoso, Endócrino e Órgãos dos Sentidos",
+        "4. Sistema Locomotor (Ossos e Músculos) e Prevenção ao Uso de Substâncias Psicoativas"
+      ],
+      "3º Bimestre": [
+        "1. Ecologia: Ecossistemas, Biomas Brasileiros, Cadeias e Teias Alimentares",
+        "2. Relações Ecológicas Harmônicas/Desarmônicas e Fluxo de Energia nos Ecossistemas",
+        "3. Água, Ar e Solo: Composição, Poluição, Ciclos Biogeoquímicos e Saneamento Básico",
+        "4. Impactos Ambientais, Aquecimento Global, Conservação e Sustentabilidade"
+      ],
+      "4º Bimestre": [
+        "1. Terra e Universo: Movimentos da Terra (Rotação e Translação), Estações do Ano e Fases da Lua",
+        "2. Sistema Solar, Eclipses, Gravidade e Evolução Estelar",
+        "3. Saúde Pública: Vírus, Bactérias, Protozoários, Fungos, Vacinas e Imunização",
+        "4. Reprodução Humana, Puberdade, ISTs e Noções Básicas de Genética e Hereditariedade"
+      ]
+    },
+    "História_EF": {
+      "1º Bimestre": [
+        "1. Introdução à História: Tempo Histórico, Periodização, Fontes Históricas e Patrimônio",
+        "2. Pré-História (Paleolítico, Neolítico, Idade dos Metais) e Povoamento da América",
+        "3. Primeiras Civilizações da Antiguidade Oriental: Mesopotâmia e Egito Antigo",
+        "4. Povos Pré-Colombianos (Maias, Astecas, Incas) e Povos Originários do Brasil"
+      ],
+      "2º Bimestre": [
+        "1. Antiguidade Clássica: Grécia Antiga (Pólis, Atenas, Esparta, Democracia e Cultura)",
+        "2. Roma Antiga: Monarquia, República, Império Romano, Expansão e Crise",
+        "3. Idade Média: Feudalismo, Sociedade Estamental, Igreja Medieval e Cruzadas",
+        "4. Reinos Africanos Medievais (Mali, Gana, Songhai) e Expansão Islâmica"
+      ],
+      "3º Bimestre": [
+        "1. Renascimento Cultural, Reformas Religiosas e Formação das Monarquias Nacionais",
+        "2. Expansão Marítima Europeia, Grandes Navegações e Sistema Colonial",
+        "3. Brasil Colônia: Economia Açucareira, Mineração, Escravidão e Resistência Quilombola",
+        "4. Iluminismo, Revolução Industrial e Revolução Francesa"
+      ],
+      "4º Bimestre": [
+        "1. Brasil Império: Independência, Primeiro Reinado, Período Regencial e Segundo Reinado",
+        "2. Abolição da Escravatura, Imigração e Proclamação da República no Brasil",
+        "3. Primeira República (Café com Leite), Era Vargas e Guerras Mundiais (1ª e 2ª Guerra)",
+        "4. Guerra Fria, Regime Militar no Brasil (1964-1985), Redemocratização e Brasil Atual"
+      ]
+    },
+    "Geografia_EF": {
+      "1º Bimestre": [
+        "1. Conceitos Fundamentais da Geografia: Paisagem, Lugar, Território, Região e Espaço Geográfico",
+        "2. Cartografia Básica: Orientação, Rosa dos Ventos, Coordenadas Geográficas e Escalas",
+        "3. Movimentos da Terra, Fusos Horários e Leitura de Mapas Temáticos",
+        "4. Formação Territorial do Brasil e Divisão Regional (IBGE e Complexos Regionais)"
+      ],
+      "2º Bimestre": [
+        "1. Litosfera: Estrutura Interna da Terra, Tectônica de Placas, Vulcanismo, Relevo e Solos",
+        "2. Atmosfera: Tempo Atmosférico, Clima, Fatores Climáticos e Tipos de Clima do Brasil",
+        "3. Hidrosfera: Ciclo da Água, Oceanos e Principais Bacias Hidrográficas Brasileiras",
+        "4. Biosfera: Grandes Biomas Mundiais e Domínios Morfoclimáticos do Brasil"
+      ],
+      "3º Bimestre": [
+        "1. Demografia: Crescimento Populacional, Estrutura Etária, Pirâmides Etárias e Migrações",
+        "2. Urbanização Brasileira e Mundial: Metrópoles, Redes Urbanas e Problemas Socioambientais",
+        "3. Espaço Rural: Estrutura Fundiária, Agronegócio, Agricultura Familiar e Modernização no Campo",
+        "4. Industrialização Brasileira, Fontes de Energia e Redes de Transporte e Comunicação"
+      ],
+      "4º Bimestre": [
+        "1. Regionalização Mundial e Globalização: Blocos Econômicos e Comércio Internacional",
+        "2. Continente Americano: América Latina e América Anglo-Saxônica (Aspectos Naturais e Sociais)",
+        "3. Continente Africano: Colonização, Diversidade Cultural, Economia e Desafios Contemporâneos",
+        "4. Ásia, Europa, Oceania e Regiões Polares: Geopolítica, Economia e Questões Ambientais"
+      ]
+    },
 
     // --- ENSINO MÉDIO (1ª a 3ª Série) ---
-    "Língua Portuguesa_EM": [
-      "1. Análise Textual e Discursiva de Gêneros Jornalísticos, Midiáticos e Políticos",
-      "2. Estudo Aprofundado do Texto Dissertativo-Argumentativo (Estrutura Padrão ENEM)",
-      "3. Estratégias Argumentativas, Repertório Sociocultural e Proposta de Intervenção",
-      "4. Coesão, Coerência e Operadores Argumentativos Intra e Interparágrafos",
-      "5. Sintaxe do Período Composto: Orações Coordenadas e Subordinadas",
-      "6. Regência Verbal e Nominal, Concordância Verbal/Nominal e Uso da Crase",
-      "7. Colocação Pronominal (Próclise, Mesóclise e Ênclise) e Pontuação Avançada",
-      "8. Literatura Brasileira: Quinhentismo, Barroco e Arcadismo",
-      "9. Romantismo no Brasil (Prosa e Poesia), Realismo, Naturalismo e Parnasianismo",
-      "10. Simbolismo, Pré-Modernismo e a Semana de Arte Moderna de 1922",
-      "11. Modernismo Brasileiro (1ª, 2ª e 3ª Gerações) e Tendências Contemporâneas",
-      "12. Análise de Recursos Estilísticos, Figuras de Linguagem, Intertextualidade e Metalinguagem",
-      "13. Variação Linguística, Preconceito Linguístico e Linguagem Digital",
-      "14. Leitura e Análise Crítica das Obras Literárias Obrigatórias dos Vestibulares"
-    ],
-    "Matemática_EM": [
-      "1. Conjuntos Numéricos, Intervalos Reais e Operações com Conjuntos",
-      "2. Estudo Geral das Funções: Domínio, Imagem, Crescimento e Função Afim (1º Grau)",
-      "3. Função Quadrática (2º Grau): Vértice, Raízes, Estudo do Sinal e Aplicações",
-      "4. Função Exponencial e Função Logarítmica: Propriedades e Equações",
-      "5. Trigonometria no Triângulo Retângulo, Lei dos Senos e Lei dos Cossenos",
-      "6. Círculo Trigonométrico, Funções Trigonométricas (Seno, Cosseno e Tangente)",
-      "7. Sequências Numéricas, Progressões Aritméticas (PA) e Progressões Geométricas (PG)",
-      "8. Matrizes, Determinantes e Resolução/Discussão de Sistemas Lineares",
-      "9. Análise Combinatória: Princípio Fundamental da Contagem, Arranjo, Permutação e Combinação",
-      "10. Probabilidade: Probabilidade Condicional, União de Eventos e Eventos Independentes",
-      "11. Geometria Espacial de Posição e Métrica: Prismas, Pirâmides, Cilindros, Cones e Esferas",
-      "12. Geometria Analítica: Estudo do Ponto, Equação da Reta, Distâncias e Circunferência",
-      "13. Estatística Descritiva: Medidas de Tendência Central (Média, Mediana, Moda) e Dispersão",
-      "14. Matemática Financeira (Juros Simples/Compostos) e Polinômios"
-    ],
-    "História_EM": [
-      "1. Historiografia, Memória, Patrimônio Cultural e Usos Políticos do Passado",
-      "2. Antiguidade Clássica (Grécia e Roma) e o Legado Político-Filosófico Ocidental",
-      "3. Absolutismo Monárquico, Mercantilismo e Expansão Marítima Europeia",
-      "4. Revoluções Burguesas (Inglesa e Francesa), Iluminismo e Consolidação do Capitalismo",
-      "5. Revolução Industrial, Movimento Operário e Doutrinas Sociais do Século XIX",
-      "6. Processos de Independência nas Américas e Formação dos Estados Nacionais",
-      "7. Brasil Império: Economia Cafeeira, Escravidão, Abolicionismo e Crise da Monarquia",
-      "8. Imperialismo, Neocolonialismo na África/Ásia e Primeira Guerra Mundial",
-      "9. Revolução Russa, Crise de 1929, Regimes Totalitários (Nazifascismo) e Segunda Guerra",
-      "10. Era Vargas (1930-1945), Trabalhismo, Estado Novo e Experiência Democrática (1945-1964)",
-      "11. Guerra Fria, Corrida Espacial, Descolonização Afro-Asiática e Revolução Cubana",
-      "12. Brasil: Ditadura Civil-Militar (1964-1985), Censura, Resistência e Redemocratização",
-      "13. Nova Ordem Mundial, Globalização, Conflitos Contemporâneos e Direitos Humanos",
-      "14. História e Cultura Afro-Brasileira e Indígena (Leis 10.639/03 e 11.645/08)"
-    ],
-    "Geografia_EM": [
-      "1. Cartografia Temática, Projeções Cartográficas, Sensoriamento Remoto e Geotecnologias",
-      "2. Estrutura Geológica, Geomorfologia, Recursos Minerais e Solos",
-      "3. Geoclimatologia, Dinâmica Atmosférica, Biomas Globais e Mudanças Climáticas",
-      "4. Recursos Hídricos, Crise Hídrica e Gestão das Bacias Hidrográficas",
-      "5. Globalização, Divisão Internacional do Trabalho (DIT) e Blocos Econômicos",
-      "6. Geopolítica Mundial: Velha e Nova Ordem Mundial, Conflitos e Organismos Internacionais",
-      "7. Demografia Global e Brasileira: Transição Demográfica, Fluxos Migratórios e Refugiados",
-      "8. Mundo do Trabalho, Revoluções Industriais (Indústria 4.0) e Terceirização",
-      "9. Geopolítica da Energia: Petróleo, Matriz Energética e Transição para Energias Limpas",
-      "10. Espaço Agrário Global e Brasileiro: Agronegócio, Agricultura Familiar e Questão Fundiária",
-      "11. Urbanização Contemporânea, Redes Urbanas, Metrópoles e Segregação Socioespacial",
-      "12. Redes de Transporte, Logística, Comércio Global e Cidades Globais",
-      "13. Problemas Ambientais Urbanos, Conferências Ambientais e Governança Climática",
-      "14. Organização Territorial do Brasil, Regionalização e Integração Sul-Americana"
-    ],
-    "Biologia": [
-      "1. Bioquímica Celular: Água, Sais Minerais, Carboidratos, Lipídios, Proteínas e Vitaminas",
-      "2. Ácidos Nucleicos (DNA e RNA), Síntese Proteica e Código Genético",
-      "3. Citologia: Membrana Plasmática, Transporte Celular e Organelas Citoplasmáticas",
-      "4. Divisão Celular: Mitose, Meiose e Ciclo Celular",
-      "5. Metabolismo Energético: Fotossíntese, Quimiossíntese, Respiração Celular e Fermentação",
-      "6. Genética Mendeliana (1ª e 2ª Leis), Herança Sexual e Grupos Sanguíneos (ABO/Rh)",
-      "7. Engenharia Genética, Biotecnologia, Transgênicos, Clonagem e Células-Tronco",
-      "8. Teorias Evolutivas: Lamarckismo, Darwinismo, Neodarwinismo e Especiação",
-      "9. Ecologia: Fluxo de Energia, Ciclos Biogeoquímicos, Relações Ecológicas e Sucessão",
-      "10. Impactos Ambientais, Conservação da Biodiversidade e Biomas Brasileiros",
-      "11. Microbiologia e Saúde: Vírus, Bactérias, Fungos, Protozoários e Principais Doenças",
-      "12. Botânica: Grupos Vegetais, Morfologia e Fisiologia Vegetal",
-      "13. Zoologia Comparada dos Principais Filos de Invertebrados e Vertebrados",
-      "14. Fisiologia Humana Integrada, Sistema Imunológico e Vacinas"
-    ],
-    "Física": [
-      "1. Grandezas Físicas, Unidades de Medida (SI), Vetores e Ordem de Grandeza",
-      "2. Cinemática Escalar: Movimento Retilíneo Uniforme (MRU) e Uniformemente Variado (MRUV)",
-      "3. Queda Livre, Lançamento Vertical, Lançamento Oblíquo e Movimento Circular (MCU)",
-      "4. Dinâmica: Leis de Newton, Força Peso, Normal, Tração, Atrito e Força Centrípeta",
-      "5. Trabalho, Potência, Energia Cinética, Energia Potencial e Conservação de Energia",
-      "6. Impulso, Quantidade de Movimento e Colisões Mecânicas",
-      "7. Gravitação Universal, Leis de Kepler e Campo Gravitacional",
-      "8. Hidrostática: Densidade, Pressão, Princípio de Stevin, Pascal e Empuxo (Arquimedes)",
-      "9. Termometria, Escalas Termométricas, Calorimetria e Mudanças de Fase",
-      "10. Propagação do Calor e Dilatação Térmica dos Sólidos e Líquidos",
-      "11. Termodinâmica: Leis da Termodinâmica, Transformações Gasosas e Máquinas Térmicas",
-      "12. Óptica Geométrica: Reflexão, Espelhos Planos/Esféricos, Refração e Lentes",
-      "13. Ondulatória: Classificação das Ondas, Fenômenos Ondulatórios e Acústica",
-      "14. Eletrostática, Corrente Elétrica, Leis de Ohm, Circuitos Elétricos e Eletromagnetismo"
-    ],
-    "Química": [
-      "1. Matéria, Substâncias, Misturas, Processos de Separação e Mudanças de Estado",
-      "2. Estrutura Atômica, Evolução dos Modelos Atômicos e Distribuição Eletrônica",
-      "3. Tabela Periódica: Classificação dos Elementos e Propriedades Periódicas",
-      "4. Ligações Químicas (Iônica, Covalente e Metálica) e Geometria Molecular",
-      "5. Polaridade das Moléculas e Forças Intermoleculares",
-      "6. Funções Inorgânicas: Ácidos, Bases, Sais e Óxidos (Nomenclatura e Propriedades)",
-      "7. Reações Químicas Inorgânicas, Balanceamento de Equações e Leis Ponderais",
-      "8. Grandezas Químicas (Massa Atômica, Massa Molar, Mol) e Estequiometria",
-      "9. Soluções Químicas: Coeficiente de Solubilidade, Concentração Comum, Molaridade e Diluição",
-      "10. Termoquímica: Reações Endotérmicas/Exotérmicas, Entalpia e Lei de Hess",
-      "11. Cinética Química (Velocidade das Reações) e Equilíbrio Químico (Princípio de Le Chatelier)",
-      "12. Eletroquímica: Oxirredução, Pilhas, Baterias e Eletrólise",
-      "13. Química Orgânica: Classificação do Carbono, Cadeias Carbônicas e Funções Orgânicas",
-      "14. Isomeria Plana/Espacial, Polímeros, Petróleo e Química Ambiental"
-    ],
+    "Língua Portuguesa_EM": {
+      "1º Bimestre": [
+        "1. Análise Textual e Discursiva de Gêneros Jornalísticos, Midiáticos e Digitais",
+        "2. Estrutura do Texto Dissertativo-Argumentativo (Modelo ENEM) e Projeto de Texto",
+        "3. Literatura Brasileira: Quinhentismo, Barroco e Arcadismo",
+        "4. Morfossintaxe, Variação Linguística e Combate ao Preconceito Linguístico"
+      ],
+      "2º Bimestre": [
+        "1. Estratégias Argumentativas, Repertório Sociocultural e Proposta de Intervenção",
+        "2. Coesão e Coerência Textual: Operadores Argumentativos Intra e Interparágrafos",
+        "3. Literatura Brasileira: Romantismo (Poesia e Prosa) e Realismo / Naturalismo",
+        "4. Sintaxe do Período Composto: Orações Coordenadas e Orações Subordinadas"
+      ],
+      "3º Bimestre": [
+        "1. Análise de Recursos Estilísticos, Figuras de Linguagem, Intertextualidade e Metalinguagem",
+        "2. Literatura Brasileira: Parnasianismo, Simbolismo, Pré-Modernismo e Semana de 1922",
+        "3. Regência Verbal e Nominal, Concordância Verbal/Nominal e Uso da Crase",
+        "4. Leitura Crítica de Textos Multissemióticos, Charges, Publicidade e Propaganda"
+      ],
+      "4º Bimestre": [
+        "1. Modernismo Brasileiro (1ª, 2ª e 3ª Gerações) e Literatura Contemporânea Brasileira",
+        "2. Colocação Pronominal (Próclise, Mesóclise, Ênclise) e Pontuação Avançada",
+        "3. Produção e Revisão Integral de Redação Dissertativo-Argumentativa",
+        "4. Análise das Obras Literárias Obrigatórias dos Principais Vestibulares"
+      ]
+    },
+    "Matemática_EM": {
+      "1º Bimestre": [
+        "1. Conjuntos Numéricos, Operações com Conjuntos e Intervalos Reais",
+        "2. Introdução às Funções: Domínio, Contradomínio, Imagem e Análise de Gráficos",
+        "3. Função Afim (1º Grau): Taxa de Variação, Zero da Função, Estudo do Sinal e Aplicações",
+        "4. Função Quadrática (2º Grau): Raízes, Coordenadas do Vértice, Máximos/Mínimos e Inequações"
+      ],
+      "2º Bimestre": [
+        "1. Função Exponencial: Propriedades das Potências, Gráficos, Equações e Crescimento Exponencial",
+        "2. Função Logarítmica: Definição, Propriedades Operatórias, Mudança de Base e Equações",
+        "3. Sequências Numéricas, Progressões Aritméticas (PA) e Progressões Geométricas (PG)",
+        "4. Matemática Financeira Aplicada: Porcentagem, Juros Simples e Juros Compostos"
+      ],
+      "3º Bimestre": [
+        "1. Trigonometria no Triângulo Retângulo, Relações Métricas, Lei dos Senos e Lei dos Cossenos",
+        "2. Ciclo Trigonométrico: Arcos, Ângulos, Seno, Cosseno, Tangente e Funções Trigonométricas",
+        "3. Matrizes, Operações Matriciais, Determinantes e Sistemas Lineares (Escalonamento)",
+        "4. Análise Combinatória: Princípio Fundamental da Contagem, Arranjo, Permutação e Combinação"
+      ],
+      "4º Bimestre": [
+        "1. Probabilidade: Espaço Amostral, União de Eventos, Probabilidade Condicional e Independência",
+        "2. Geometria Espacial: Prismas, Pirâmides, Cilindros, Cones e Esferas (Áreas e Volumes)",
+        "3. Geometria Analítica: Distância entre Pontos, Equação da Reta e Equação da Circunferência",
+        "4. Estatística Descritiva: Medidas de Tendência Central (Média, Mediana, Moda) e Dispersão"
+      ]
+    },
+    "História_EM": {
+      "1º Bimestre": [
+        "1. Historiografia, Memória, Patrimônio Cultural e Usos Políticos do Passado",
+        "2. Antiguidade Clássica (Grécia e Roma) e Formação do Mundo Medieval",
+        "3. Absolutismo Monárquico, Mercantilismo e Expansão Marítima Europeia",
+        "4. Colonização da América e Brasil Colônia: Sociedade, Economia e Resistências"
+      ],
+      "2º Bimestre": [
+        "1. Iluminismo, Revoluções Burguesas (Revolução Inglesa e Revolução Francesa)",
+        "2. Revolução Industrial, Movimento Operário e Doutrinas Sociais do Século XIX",
+        "3. Processos de Independência nas Américas e Formação dos Estados Nacionais",
+        "4. Brasil Império: Primeiro Reinado, Regências, Segundo Reinado, Café e Abolicionismo"
+      ],
+      "3º Bimestre": [
+        "1. Imperialismo, Neocolonialismo na África e Ásia e Primeira Guerra Mundial (1914-1918)",
+        "2. Revolução Russa de 1917, Crise de 1929 e Ascensão dos Regimes Totalitários (Nazifascismo)",
+        "3. Segunda Guerra Mundial (1939-1945), Holocausto e Criação da ONU",
+        "4. Brasil República: Primeira República (1889-1930) e Era Vargas (1930-1945)"
+      ],
+      "4º Bimestre": [
+        "1. Guerra Fria, Corrida Espacial, Revolução Cubana e Descolonização Afro-Asiática",
+        "2. Brasil: Período Democrático (1945-1964) e Ditadura Civil-Militar (1964-1985)",
+        "3. Redemocratização Brasileira, Constituição de 1988 e Brasil Contemporâneo",
+        "4. Nova Ordem Mundial, Globalização, Conflitos Atuais e Cultura Afro-Brasileira/Indígena"
+      ]
+    },
+    "Geografia_EM": {
+      "1º Bimestre": [
+        "1. Cartografia Temática, Projeções Cartográficas, Sensoriamento Remoto e Geotecnologias (SIG/GPS)",
+        "2. Estrutura Geológica da Terra, Geomorfologia, Recursos Minerais e Solos",
+        "3. Geoclimatologia: Dinâmica Atmosférica, Fatores Climáticos, Biomas e Mudanças Climáticas",
+        "4. Recursos Hídricos, Crise Hídrica e Gestão das Bacias Hidrográficas no Brasil e no Mundo"
+      ],
+      "2º Bimestre": [
+        "1. Globalização, Divisão Internacional do Trabalho (DIT) e Blocos Econômicos",
+        "2. Geopolítica Mundial: Velha e Nova Ordem Mundial, Conflitos Regionais e Organismos Internacionais",
+        "3. Revoluções Industriais (Indústria 1.0 a 4.0), Mundo do Trabalho e Terceirização",
+        "4. Redes de Transporte, Logística, Comércio Global e Cidades Globais"
+      ],
+      "3º Bimestre": [
+        "1. Demografia Global e Brasileira: Transição Demográfica, Envelhecimento e População Economicamente Ativa",
+        "2. Fluxos Migratórios Contemporâneos, Refugiados e Xenofobia",
+        "3. Urbanização Contemporânea, Metropolização, Redes Urbanas e Segregação Socioespacial",
+        "4. Espaço Agrário: Agronegócio, Agricultura Familiar, Revolução Verde e Questão Fundiária"
+      ],
+      "4º Bimestre": [
+        "1. Geopolítica da Energia: Combustíveis Fósseis, Matriz Energética Brasileira e Transição Limpa",
+        "2. Questões Ambientais Globais, Conferências do Clima (COPs) e Desenvolvimento Sustentável",
+        "3. Organização Territorial do Brasil, Regionalização e Integração Sul-Americana",
+        "4. Geopolítica das Potências Emergentes (BRICS) e Desafios Socioambientais do Século XXI"
+      ]
+    },
+    "Biologia": {
+      "1º Bimestre": [
+        "1. Bioquímica Celular: Água, Sais Minerais, Carboidratos, Lipídios, Proteínas e Vitaminas",
+        "2. Ácidos Nucleicos (DNA e RNA), Replicação, Transcrição e Síntese Proteica",
+        "3. Citologia: Membrana Plasmática, Transporte Celular e Organelas Citoplasmáticas",
+        "4. Divisão Celular: Ciclo Celular, Mitose, Meiose e Gametogênese"
+      ],
+      "2º Bimestre": [
+        "1. Bioenergética: Fotossíntese, Quimiossíntese, Respiração Celular Aeróbia e Fermentação",
+        "2. Ecologia: Fluxo de Energia, Pirâmides Ecológicas, Cadeias/Teias e Ciclos Biogeoquímicos",
+        "3. Relações Ecológicas, Dinâmica de Populações e Sucessão Ecológica",
+        "4. Impactos Ambientais, Conservação da Biodiversidade e Biomas Brasileiros"
+      ],
+      "3º Bimestre": [
+        "1. Genética Mendeliana: 1ª e 2ª Leis de Mendel, Heredogramas e Probabilidade Genética",
+        "2. Polialelia, Grupos Sanguíneos (Sistemas ABO e Rh) e Herança Ligada ao Sexo",
+        "3. Biotecnologia e Engenharia Genética: Transgênicos, Clonagem, PCR e Células-Tronco",
+        "4. Evolução Biológica: Lamarckismo, Darwinismo, Teoria Sintética (Neodarwinismo) e Especiação"
+      ],
+      "4º Bimestre": [
+        "1. Microbiologia e Saúde: Vírus, Bactérias, Protozoários, Fungos e Principais Endemias",
+        "2. Fisiologia Humana Comparada e Integrada (Sistemas Digestório, Respiratório, Circulatório, Nervoso)",
+        "3. Sistema Imunológico, Vacinas, Soros e Profilaxia de Doenças",
+        "4. Botânica e Zoologia: Evolução e Adaptações dos Principais Grupos Vegetais e Animais"
+      ]
+    },
+    "Física": {
+      "1º Bimestre": [
+        "1. Grandezas Físicas, Sistema Internacional de Unidades (SI), Ordem de Grandeza e Vetores",
+        "2. Cinemática Escalar: Referencial, Velocidade Média, MRU e Gráficos do Movimento",
+        "3. Movimento Retilíneo Uniformemente Variado (MRUV), Queda Livre e Lançamento Vertical",
+        "4. Lançamento Horizontal/Oblíquo e Movimento Circular Uniforme (MCU)"
+      ],
+      "2º Bimestre": [
+        "1. Dinâmica: Leis de Newton (Inércia, Princípio Fundamental e Ação e Reação)",
+        "2. Forças Mecânicas: Peso, Normal, Tração, Força Elástica, Atrito e Força Centrípeta",
+        "3. Trabalho, Potência, Rendimento, Energia Cinética, Potencial e Conservação de Energia",
+        "4. Impulso, Quantidade de Movimento, Colisões Mecânicas e Gravitação Universal"
+      ],
+      "3º Bimestre": [
+        "1. Hidrostática: Densidade, Pressão, Teorema de Stevin, Princípio de Pascal e Empuxo",
+        "2. Termometria: Temperatura, Escalas Termométricas (Celsius, Fahrenheit, Kelvin) e Dilatação",
+        "3. Calorimetria: Calor Sensível, Calor Latente, Mudanças de Fase e Propagação do Calor",
+        "4. Termodinâmica: Estudo dos Gases, 1ª e 2ª Leis da Termodinâmica e Máquinas Térmicas"
+      ],
+      "4º Bimestre": [
+        "1. Óptica Geométrica: Reflexão, Espelhos Planos e Esféricos, Refração e Lentes Esféricas",
+        "2. Ondulatória: Classificação das Ondas, Equação Fundamental, Fenômenos Ondulatórios e Acústica",
+        "3. Eletrostática: Carga Elétrica, Processos de Eletrização, Lei de Coulomb e Campo Elétrico",
+        "4. Eletrodinâmica e Eletromagnetismo: Corrente Elétrica, Leis de Ohm, Circuitos e Ímãs"
+      ]
+    },
+    "Química": {
+      "1º Bimestre": [
+        "1. Propriedades da Matéria, Substâncias Puras, Misturas e Processos de Separação",
+        "2. Evolução dos Modelos Atômicos (Dalton, Thomson, Rutherford, Bohr) e Estrutura Atômica",
+        "3. Distribuição Eletrônica (Diagrama de Linus Pauling) e Números Quânticos",
+        "4. Tabela Periódica: Organização, Classificação dos Elementos e Propriedades Periódicas"
+      ],
+      "2º Bimestre": [
+        "1. Ligações Químicas: Ligação Iônica, Ligação Covalente e Ligação Metálica",
+        "2. Geometria Molecular, Polaridade das Moléculas e Forças Intermoleculares",
+        "3. Funções Inorgânicas: Ácidos, Bases, Sais e Óxidos (Formulação, Nomenclatura e Aplicações)",
+        "4. Reações Químicas Inorgânicas, Classificação e Balanceamento de Equações"
+      ],
+      "3º Bimestre": [
+        "1. Grandezas Químicas: Massa Atômica, Massa Molar, Constante de Avogadro e Conceito de Mol",
+        "2. Leis Ponderais (Lavoisier e Proust) e Cálculo Estequiométrico",
+        "3. Soluções Químicas: Solubilidade, Concentração Comum, Molaridade, Título e Diluição",
+        "4. Termoquímica: Reações Endotérmicas e Exotérmicas, Variação de Entalpia (ΔH) e Lei de Hess"
+      ],
+      "4º Bimestre": [
+        "1. Cinética Química: Velocidade das Reações, Fatores Influentes e Teoria das Colisões",
+        "2. Equilíbrio Químico, Constante de Equilíbrio, Princípio de Le Chatelier e pH/pOH",
+        "3. Eletroquímica: Reações de Oxirredução (Nox), Pilhas, Baterias e Eletrólise",
+        "4. Química Orgânica: Cadeias Carbônicas, Funções Orgânicas, Isomeria, Polímeros e Química Ambiental"
+      ]
+    },
 
     // --- DISCIPLINAS DIVERSIFICADAS, ELETIVAS E TÉCNICAS ---
-    "Educação Física": [
-      "1. Esportes de Marca, Precisão, Técnico-Combinatórios e de Campo/Taco",
-      "2. Esportes de Rede/Parede, Invasão e Combate",
-      "3. Brincadeiras e Jogos Populares, Tradicionais e Cooperativos",
-      "4. Ginástica Geral, Ginástica de Condicionamento Físico e Conscientização Corporal",
-      "5. Danças Urbanas, Folclóricas, Tradicionais do Brasil e do Mundo",
-      "6. Lutas do Brasil (Capoeira, Luta Marajoara) e Lutas do Mundo",
-      "7. Práticas Corporais de Aventura (Urbanas e na Natureza)",
-      "8. Atividade Física, Saúde, Sedentarismo, Alimentação e Qualidade de Vida",
-      "9. Cultura Corporal de Movimento, Mídia e Padrões Estéticos de Corpo",
-      "10. Primeiros Socorros no Esporte, Fisiologia do Exercício e Prevenção de Lesões"
-    ],
-    "Arte": [
-      "1. Elementos Formais das Artes Visuais (Ponto, Linha, Forma, Cor, Textura e Espaço)",
-      "2. História da Arte: da Arte Pré-Histórica, Egípcia e Clássica ao Renascimento",
-      "3. Barroco, Neoclassicismo, Romantismo, Realismo e Impressionismo",
-      "4. Vanguardas Europeias e Arte Moderna Brasileira (Semana de Arte Moderna de 1922)",
-      "5. Arte Indígena, Arte Afro-Brasileira e Cultura Popular Brasileira",
-      "6. Arte Contemporânea, Instalações, Performance, Grafite e Intervenções Urbanas",
-      "7. Elementos do Teatro: Dramaturgia, Encenação, Espaço Cênico e Expressão Corporal",
-      "8. Elementos da Linguagem Musical: Ritmo, Melodia, Harmonia, Timbre e Gêneros Musicais",
-      "9. Dança: Expressão Corporal, Coreografia, Ritmo e Estilos de Dança",
-      "10. Patrimônio Cultural Material e Imaterial e Indústria Cultural"
-    ],
-    "Inglês": [
-      "1. Estratégias de Leitura e Compreensão Textual (Skimming, Scanning e Cognatos)",
-      "2. Compreensão e Interpretação de Textos Multissemióticos (Tirinhas, Anúncios e Infográficos)",
-      "3. Verbo To Be, Simple Present e Advérbios de Frequência",
-      "4. Present Continuous e Past Simple (Verbos Regulares e Irregulares)",
-      "5. Future Forms (Will e Going To) e Past Continuous",
-      "6. Verbos Modais (Can, Could, May, Might, Should, Must e Have To)",
-      "7. Pronomes (Pessoais, Possessivos, Demonstrativos e Relativos) e Adjetivos",
-      "8. Graus de Comparação (Comparative e Superlative) e Conectores Lógicos (Linking Words)",
-      "9. Vocabulário Temático: Rotina, Tecnologia, Meio Ambiente, Cultura e Profissões",
-      "10. Present Perfect, Conditional Sentences (If Clauses) e Voz Passiva (Ensino Médio)"
-    ],
-    "Filosofia": [
-      "1. Introdução ao Pensamento Filosófico: Passagem do Mito ao Logos",
-      "2. Filosofia Antiga: Pré-Socráticos, Sócrates, Platão e Aristóteles",
-      "3. Filosofia Helenística (Estoicismo, Epicurismo) e Filosofia Medieval",
-      "4. Filosofia Moderna: Racionalismo (Descartes) e Empirismo (Locke e Hume)",
-      "5. Ética, Moral, Liberdade e Valores na Sociedade Contemporânea",
-      "6. Filosofia Política: Contratualismo (Hobbes, Locke, Rousseau), Estado e Democracia",
-      "7. Cidadania, Direitos Humanos, Justiça e Desigualdade",
-      "8. Epistemologia: Teoria do Conhecimento, Verdade, Ciência e Senso Comum",
-      "9. Estética, Filosofia da Arte e Indústria Cultural",
-      "10. Bioética, Tecnologia e Dilemas Éticos no Século XXI"
-    ],
-    "Sociologia": [
-      "1. Introdução à Sociologia, Imaginação Sociológica e Senso Comum x Conhecimento Científico",
-      "2. Clássicos da Sociologia: Émile Durkheim (Fato Social), Max Weber (Ação Social) e Karl Marx",
-      "3. Cultura, Socialização, Identidade, Etnocentrismo e Relativismo Cultural",
-      "4. Indústria Cultural, Meios de Comunicação de Massa e Sociedade de Consumo",
-      "5. Trabalho, Sociedade e Transformações no Mundo do Trabalho (Fordismo, Toyotismo, Uberização)",
-      "6. Estratificação e Desigualdade Social no Brasil (Classes Sociais e Mobilidade)",
-      "7. Relações Étnico-Raciais, Racismo Estrutural e Povos Originários",
-      "8. Questões de Gênero, Diversidade e Direitos das Mulheres",
-      "9. Estado, Poder, Política, Cidadania e Movimentos Sociais Contemporâneos",
-      "10. Violência, Segurança Pública e Direitos Humanos na Sociedade Brasileira"
-    ],
-    "Redação e Leitura": [
-      "1. Leitura Crítica, Inferência e Identificação de Tese e Argumentos",
-      "2. Estrutura do Texto Dissertativo-Argumentativo (Introdução, Desenvolvimento e Conclusão)",
-      "3. Construção de Projeto de Texto e Seleção de Repertório Sociocultural Legitimado",
-      "4. Estratégias de Argumentação (Exemplificação, Dados Estatísticos, Causa e Consequência)",
-      "5. Elaboração de Proposta de Intervenção Completa (Agente, Ação, Meio, Efeito e Detalhamento)",
-      "6. Coesão Referencial, Sequencial e Revisão Gramatical da Produção Textual"
-    ],
-    "Robótica": [
-      "1. Introdução à Robótica Educacional, Mecânica Básica e Montagem de Protótipos",
-      "2. Lógica de Programação Aplicada a Sensores, Motores e Atuadores",
-      "3. Eletrônica Básica: Tensão, Corrente, Resistores, LEDs e Protoboard",
-      "4. Microcontroladores (Arduino / Micro:bit) e Programação em Blocos ou Texto",
-      "5. Automação, Internet das Coisas (IoT) e Soluções Sustentáveis"
-    ],
-    "T.I. / Programação": [
-      "1. Lógica Algorítmica, Fluxogramas e Pilares do Pensamento Computacional",
-      "2. Variáveis, Tipos de Dados, Operadores Lógicos e Estruturas Condicionais (Se/Senão)",
-      "3. Estruturas de Repetição (Laços While e For) e Listas/Arrays",
-      "4. Introdução ao Desenvolvimento Web (Estrutura HTML5 e Estilização CSS3)",
-      "5. Cultura Digital, Segurança da Informação, Privacidade e Cidadania Digital"
-    ],
-    "Programação / T.I.": [
-      "1. Lógica Algorítmica, Fluxogramas e Pilares do Pensamento Computacional",
-      "2. Variáveis, Tipos de Dados, Operadores Lógicos e Estruturas Condicionais (Se/Senão)",
-      "3. Estruturas de Repetição (Laços While e For) e Listas/Arrays",
-      "4. Introdução ao Desenvolvimento Web (Estrutura HTML5 e Estilização CSS3)",
-      "5. Cultura Digital, Segurança da Informação, Privacidade e Cidadania Digital"
-    ],
-    "Educação Financeira": [
-      "1. Planejamento Financeiro, Receitas, Despesas e Orçamento Pessoal/Familiar",
-      "2. Consumo Consciente, Necessidade x Desejo e Publicidade",
-      "3. Sistema Monetário, Inflação, Poder de Compra e Taxa Selic",
-      "4. Matemática Financeira Prática: Juros Simples, Juros Compostos, Descontos e Parcelamentos",
-      "5. Crédito, Uso Consciente do Cartão, Prevenção ao Endividamento e Reserva de Emergência",
-      "6. Noções de Investimentos: Poupança, Renda Fixa (Tesouro Direto, CDB) e Renda Variável"
-    ],
-    "Práticas Experimentais": [
-      "1. Etapas do Método Científico: Observação, Problematização, Hipóteses e Experimentação",
-      "2. Normas de Segurança em Laboratório, EPIs e Manuseio Adequado de Materiais",
-      "3. Medições, Coleta e Organização de Dados Experimentais em Tabelas e Gráficos",
-      "4. Elaboração de Relatório Científico e Análise Crítica de Resultados"
-    ],
-    "EMA - Esporte, Música e Arte": [
-      "1. Vivências Esportivas Coletivas, Cooperação e Inclusão",
-      "2. Expressão Corporal, Ritmo, Percussão e Sensibilidade Artística",
-      "3. Criação Coletiva, Projetos Interdisciplinares e Mostras Culturais"
-    ],
-    "Orientação de Estudos – Língua Portuguesa": [
-      "1. Técnicas de Estudo: Leitura Ativa, Grifos, Resumos e Mapas Mentais",
-      "2. Estratégias de Interpretação de Texto e Identificação de Descritores",
-      "3. Resolução Comentada de Questões da Prova Paulista, SARESP e SAEB",
-      "4. Revisão Gramatical Focada em Dificuldades de Escrita e Leitura"
-    ],
-    "Orientação de Estudos – Matemática": [
-      "1. Organização da Rotina de Estudos e Técnicas de Resolução de Problemas",
-      "2. Treino Intensivo de Cálculos, Tabuada e Operações Fundamentais",
-      "3. Interpretação de Enunciados Matemáticos e Leitura de Gráficos/Tabelas",
-      "4. Resolução Comentada de Questões da Prova Paulista, SARESP, SAEB e OBMEP"
-    ],
-    "Projeto de Vida": [
-      "1. Autoconhecimento, Identidade, Valores Pessoais e Autoestima",
-      "2. Competências Socioemocionais: Empatia, Resiliência, Foco e Responsabilidade",
-      "3. Organização do Tempo, Hábitos de Estudo e Metas de Curto, Médio e Longo Prazo",
-      "4. Mundo do Trabalho, Profissões do Futuro, Ensino Superior e Cidadania"
-    ],
-    "ME - Marketing e Estudos de Mercado": [
-      "1. Conceitos Fundamentais de Marketing, Valor e Satisfação do Cliente",
-      "2. Mix de Marketing (4Ps: Produto, Preço, Praça e Promoção)",
-      "3. Pesquisa de Mercado, Coleta de Dados, Público-Alvo, Persona e Segmentação",
-      "4. Comportamento do Consumidor e Análise de Ambiente (Análise SWOT / FOFA)"
-    ],
-    "PM - Processos de Marketing": [
-      "1. Planejamento de Campanhas Publicitárias, Branding e Identidade Visual",
-      "2. Marketing Digital, Estratégias em Mídias Sociais e Produção de Conteúdo",
-      "3. Funil de Vendas, Inbound Marketing, Atendimento ao Cliente e Métricas (KPIs)"
-    ],
-    "GFC - Gestão Financeira e Contábil": [
-      "1. Princípios Básicos de Contabilidade, Patrimônio, Ativo, Passivo e Patrimônio Líquido",
-      "2. Fluxo de Caixa, Capital de Giro e Controle de Contas a Pagar/Receber",
-      "3. Demonstrativo de Resultados do Exercício (DRE), Custos Fixos/Variáveis e Formação de Preço"
-    ],
-    "GO - Gestão Operacional e Logística": [
-      "1. Mapeamento de Processos Produtivos, Qualidade e Produtividade",
-      "2. Gestão e Controle de Estoque (PEPS, UEPS, Curva ABC e Ponto de Pedido)",
-      "3. Cadeia de Suprimentos (Supply Chain), Armazenagem, Transporte e Logística Reversa"
-    ],
-    "CE - Comportamento Empreendedor": [
-      "1. Características do Comportamento Empreendedor e Intraempreendedorismo",
-      "2. Modelagem de Negócios com o Business Model Canvas",
-      "3. Liderança, Comunicação Assertiva, Trabalho em Equipe e Plano de Negócios"
-    ],
-    "IDN - Inovação e Design de Negócios": [
-      "1. Metodologia Design Thinking: Imersão, Empatia, Ideação e Solução de Problemas",
-      "2. Criatividade, Inovação Disruptiva e Proposta de Valor",
-      "3. Prototipagem Rápida, Testes de Validação e MVP (Produto Mínimo Viável)"
-    ],
-    "APB - Aprofundamento de Biologia": [
-      "1. Engenharia Genética, Enzimas de Restrição e Tecnologia do DNA Recombinante",
-      "2. Biotecnologia na Saúde e Agropecuária: Células-Tronco, Terapia Gênica e Vacinas Modernas",
-      "3. Bioética e Impactos Ambientais das Novas Tecnologias Biológicas"
-    ],
-    "APQ - Aprofundamento de Química": [
-      "1. Química Ambiental: Poluição Atmosférica, Tratamento de Água e Efluentes",
-      "2. Processos Industriais Químicos, Metalurgia e Química Verde",
-      "3. Polímeros Sintéticos e Naturais, Plásticos Biodegradáveis e Reciclagem"
-    ],
-    "Empreendedorismo": [
-      "1. Mentalidade Empreendedora, Identificação de Oportunidades e Plano de Ação",
-      "2. Gestão Financeira Básica para Pequenos Negócios, Precificação e Vendas",
-      "3. Inovação, Atendimento ao Cliente e Sustentabilidade nos Negócios"
-    ]
+    "Educação Física": {
+      "1º Bimestre": [
+        "1. Esportes de Marca e Precisão: Atletismo, Ginástica e Modalidades Olímpicas",
+        "2. Brincadeiras e Jogos Populares, Tradicionais e Cooperativos",
+        "3. Consciência Corporal, Alongamento, Aquecimento e Prevenção de Lesões"
+      ],
+      "2º Bimestre": [
+        "1. Esportes de Invasão: Futsal, Basquetebol, Handebol e Futebol (Regras e Táticas)",
+        "2. Esportes de Rede/Parede e Campo/Taco: Voleibol, Tênis de Mesa e Badminton",
+        "3. Ética no Esporte, Fair Play, Inclusão e Cooperação Coletiva"
+      ],
+      "3º Bimestre": [
+        "1. Danças Urbanas, Folclóricas e Tradicionais do Brasil e do Mundo",
+        "2. Lutas do Brasil (Capoeira, Luta Marajoara) e Lutas do Mundo (Judô, Karatê)",
+        "3. Cultura Corporal de Movimento, Mídia e Padrões Estéticos de Corpo"
+      ],
+      "4º Bimestre": [
+        "1. Ginástica de Condicionamento Físico, Capacidades Físicas e Saúde",
+        "2. Práticas Corporais de Aventura (Urbanas e na Natureza)",
+        "3. Atividade Física, Combate ao Sedentarismo, Alimentação Saudável e Primeiros Socorros"
+      ]
+    },
+    "Arte": {
+      "1º Bimestre": [
+        "1. Elementos Formais das Artes Visuais: Ponto, Linha, Forma, Cor, Textura e Espaço",
+        "2. História da Arte: Arte Pré-Histórica, Egípcia, Clássica e Renascimento",
+        "3. Leitura de Imagem e Produção Visual Bidimensional"
+      ],
+      "2º Bimestre": [
+        "1. Elementos da Linguagem Musical: Ritmo, Melodia, Harmonia, Timbre e Paisagem Sonora",
+        "2. Gêneros Musicais Brasileiros e Mundiais e Construção de Instrumentos",
+        "3. Barroco, Neoclassicismo, Romantismo, Realismo e Impressionismo"
+      ],
+      "3º Bimestre": [
+        "1. Linguagem Teatral: Dramaturgia, Encenação, Espaço Cênico e Jogos Teatrais",
+        "2. Dança: Expressão Corporal, Coreografia, Ritmo e Estilos Contemporâneos",
+        "3. Vanguardas Europeias e Arte Moderna Brasileira (Semana de Arte Moderna de 1922)"
+      ],
+      "4º Bimestre": [
+        "1. Arte Indígena, Arte Afro-Brasileira e Cultura Popular Regional",
+        "2. Arte Contemporânea, Instalações, Performance, Grafite e Arte Digital",
+        "3. Patrimônio Cultural Material e Imaterial e Indústria Cultural"
+      ]
+    },
+    "Inglês": {
+      "1º Bimestre": [
+        "1. Estratégias de Leitura e Compreensão Textual (Skimming, Scanning e Cognatos)",
+        "2. Apresentações Pessoais, Verbo To Be, Pronomes Pessoais e Possessivos",
+        "3. Simple Present, Rotina Diária e Advérbios de Frequência"
+      ],
+      "2º Bimestre": [
+        "1. Present Continuous e Comparação entre Ações Habituais e em Andamento",
+        "2. Compreensão de Textos Multissemióticos: Tirinhas, Anúncios, Cartazes e Infográficos",
+        "3. Imperativo, Vocabulário de Alimentação, Saúde, Escola e Meio Ambiente"
+      ],
+      "3º Bimestre": [
+        "1. Past Simple: Verbos Regulares e Irregulares e Narrativas no Passado",
+        "2. Past Continuous e Conectores Lógicos (Linking Words: And, But, Because, So)",
+        "3. Graus de Comparação (Comparative e Superlative) e Adjetivos"
+      ],
+      "4º Bimestre": [
+        "1. Future Forms (Will e Going To) para Planos, Previsões e Projetos de Vida",
+        "2. Verbos Modais (Can, Could, May, Might, Should, Must e Have To)",
+        "3. Present Perfect, Conditional Sentences (If Clauses) e Interpretação de Textos (ENEM)"
+      ]
+    },
+    "Filosofia": {
+      "1º Bimestre": [
+        "1. Introdução ao Pensamento Filosófico: A Passagem do Mito ao Logos",
+        "2. Filosofia Antiga: Os Pré-Socráticos e a Busca pela Arché",
+        "3. Sócrates (Maiêutica), Platão (Mundo das Ideias) e Aristóteles (Lógica e Virtude)"
+      ],
+      "2º Bimestre": [
+        "1. Filosofia Helenística (Estoicismo, Epicurismo, Ceticismo) e Filosofia Medieval",
+        "2. Epistemologia: Teoria do Conhecimento, Verdade, Ciência e Senso Comum",
+        "3. Filosofia Moderna: Racionalismo (Descartes) e Empirismo (Locke e Hume)"
+      ],
+      "3º Bimestre": [
+        "1. Ética, Moral, Liberdade, Autonomia e Responsabilidade na Sociedade",
+        "2. Filosofia Política: Contratualismo (Hobbes, Locke e Rousseau)",
+        "3. Estado, Poder, Democracia, Cidadania e Direitos Humanos"
+      ],
+      "4º Bimestre": [
+        "1. Estética, Filosofia da Arte e Indústria Cultural (Escola de Frankfurt)",
+        "2. Filosofia Contemporânea, Existencialismo e Pensamento Crítico",
+        "3. Bioética, Tecnologia, Inteligência Artificial e Dilemas Éticos no Século XXI"
+      ]
+    },
+    "Sociologia": {
+      "1º Bimestre": [
+        "1. Introdução à Sociologia: Imaginação Sociológica, Senso Comum x Conhecimento Científico",
+        "2. Processo de Socialização, Instituições Sociais (Família, Escola, Estado) e Indivíduo",
+        "3. Clássicos da Sociologia: Émile Durkheim (Fato Social e Coesão)"
+      ],
+      "2º Bimestre": [
+        "1. Clássicos da Sociologia: Max Weber (Ação Social) e Karl Marx (Classes e Trabalho)",
+        "2. Cultura, Identidade, Etnocentrismo, Relativismo Cultural e Diversidade",
+        "3. Indústria Cultural, Meios de Comunicação de Massa, Redes Sociais e Consumo"
+      ],
+      "3º Bimestre": [
+        "1. Mundo do Trabalho: Fordismo, Toyotismo, Precarização e Novas Relações de Trabalho",
+        "2. Estratificação e Desigualdade Social no Brasil (Renda, Mobilidade e Oportunidades)",
+        "3. Relações Étnico-Raciais, Racismo Estrutural e Direitos dos Povos Originários"
+      ],
+      "4º Bimestre": [
+        "1. Estado, Política, Poder, Cidadania e Participação Democrática no Brasil",
+        "2. Movimentos Sociais Contemporâneos, Questões de Gênero e Direitos Humanos",
+        "3. Violência Urbana, Segurança Pública e Desafios da Sociedade Brasileira Atual"
+      ]
+    },
+    "Redação e Leitura": {
+      "1º Bimestre": [
+        "1. Leitura Crítica, Inferência Textual e Identificação de Tese e Argumentos",
+        "2. Estrutura do Texto Dissertativo-Argumentativo: Planejamento e Projeto de Texto",
+        "3. Construção da Introdução: Contextualização, Apresentação do Tema e Tese"
+      ],
+      "2º Bimestre": [
+        "1. Desenvolvimento Argumentativo: Tópico Frasal e Estratégias de Argumentação",
+        "2. Seleção e Legitimação de Repertório Sociocultural Produtivo",
+        "3. Coesão Intra e Interparágrafos: Uso Adequado de Conectivos Argumentativos"
+      ],
+      "3º Bimestre": [
+        "1. Elaboração da Conclusão e Proposta de Intervenção Completa (5 Elementos ENEM)",
+        "2. Análise de Redações Nota 1000 e Correção de Desvios Gramaticais Recorrentes",
+        "3. Leitura e Interpretação de Textos de Apoio (Gráficos, Charges e Artigos)"
+      ],
+      "4º Bimestre": [
+        "1. Simulado Completo de Produção Textual Dissertativo-Argumentativa",
+        "2. Revisão Sistemática das 5 Competências da Matriz de Referência do ENEM",
+        "3. Reescrita Orientada e Aprimoramento Estilístico da Produção Escrita"
+      ]
+    },
+    "Robótica": {
+      "1º Bimestre": [
+        "1. Introdução à Robótica Educacional, Mecânica Básica e Montagem de Estruturas",
+        "2. Eletrônica Básica: Tensão, Corrente Elétrica, Resistores, LEDs e Protoboard"
+      ],
+      "2º Bimestre": [
+        "1. Microcontroladores (Arduino / Micro:bit) e Ambiente de Programação",
+        "2. Lógica de Programação em Blocos e Texto: Entradas e Saídas Digitais"
+      ],
+      "3º Bimestre": [
+        "1. Sensores (Ultrassônico, Luminosidade, Temperatura) e Leitura de Dados",
+        "2. Atuadores, Motores DC, Servomotores e Controle de Movimento"
+      ],
+      "4º Bimestre": [
+        "1. Automação Residencial/Escolar e Internet das Coisas (IoT)",
+        "2. Desenvolvimento de Protótipo Funcional e Soluções Sustentáveis"
+      ]
+    },
+    "T.I. / Programação": {
+      "1º Bimestre": [
+        "1. Pilares do Pensamento Computacional: Decomposição, Padrões, Abstração e Algoritmos",
+        "2. Lógica Algorítmica, Fluxogramas e Resolução Estruturada de Problemas"
+      ],
+      "2º Bimestre": [
+        "1. Variáveis, Tipos de Dados, Operadores Matemáticos e Operadores Lógicos",
+        "2. Estruturas Condicionais Simples e Compostas (Se / Senão)"
+      ],
+      "3º Bimestre": [
+        "1. Estruturas de Repetição (Laços While e For) e Contadores",
+        "2. Manipulação de Listas / Arrays e Funções Básicas"
+      ],
+      "4º Bimestre": [
+        "1. Introdução ao Desenvolvimento Web: Estruturação com HTML5 e Estilização com CSS3",
+        "2. Segurança da Informação, Privacidade, Ética e Cidadania Digital"
+      ]
+    },
+    "Programação / T.I.": {
+      "1º Bimestre": [
+        "1. Pilares do Pensamento Computacional: Decomposição, Padrões, Abstração e Algoritmos",
+        "2. Lógica Algorítmica, Fluxogramas e Resolução Estruturada de Problemas"
+      ],
+      "2º Bimestre": [
+        "1. Variáveis, Tipos de Dados, Operadores Matemáticos e Operadores Lógicos",
+        "2. Estruturas Condicionais Simples e Compostas (Se / Senão)"
+      ],
+      "3º Bimestre": [
+        "1. Estruturas de Repetição (Laços While e For) e Contadores",
+        "2. Manipulação de Listas / Arrays e Funções Básicas"
+      ],
+      "4º Bimestre": [
+        "1. Introdução ao Desenvolvimento Web: Estruturação com HTML5 e Estilização com CSS3",
+        "2. Segurança da Informação, Privacidade, Ética e Cidadania Digital"
+      ]
+    },
+    "Educação Financeira": {
+      "1º Bimestre": [
+        "1. Relação com o Dinheiro, Necessidade x Desejo e Consumo Consciente",
+        "2. Orçamento Pessoal e Familiar: Controle de Receitas, Despesas Fixas e Variáveis"
+      ],
+      "2º Bimestre": [
+        "1. Sistema Monetário Nacional, Inflação, Poder de Compra e Taxa Selic",
+        "2. Planejamento de Metas Financeiras de Curto, Médio e Longo Prazo"
+      ],
+      "3º Bimestre": [
+        "1. Matemática Financeira Prática: Juros Simples, Juros Compostos e Porcentagem",
+        "2. Uso Consciente do Crédito, Cartão de Crédito, Financiamentos e Prevenção ao Endividamento"
+      ],
+      "4º Bimestre": [
+        "1. Reserva de Emergência e Importância da Poupança Disciplinada",
+        "2. Noções de Investimentos: Renda Fixa (Tesouro Direto, CDB) e Renda Variável"
+      ]
+    },
+    "Práticas Experimentais": {
+      "1º Bimestre": [
+        "1. Etapas do Método Científico: Observação, Problematização, Hipóteses e Experimentação",
+        "2. Normas de Segurança em Laboratório, EPIs e Manuseio de Vidrarias e Materiais"
+      ],
+      "2º Bimestre": [
+        "1. Experimentos de Propriedades da Matéria, Separação de Misturas e Densidade",
+        "2. Medições Precisas, Grandezas Físicas e Conversão de Unidades"
+      ],
+      "3º Bimestre": [
+        "1. Experimentos de Citologia, Microscopia, Fisiologia e Reações Químicas",
+        "2. Coleta e Organização de Dados Experimentais em Tabelas e Gráficos"
+      ],
+      "4º Bimestre": [
+        "1. Experimentos de Sustentabilidade, Energias Renováveis e Qualidade da Água/Solo",
+        "2. Elaboração de Relatório Científico Completo e Análise Crítica de Resultados"
+      ]
+    },
+    "EMA - Esporte, Música e Arte": {
+      "1º Bimestre": [
+        "1. Integração Corporal e Rítmica: Jogos Cooperativos e Percepção Sonora",
+        "2. Expressão Criativa e Experimentação de Linguagens Artísticas"
+      ],
+      "2º Bimestre": [
+        "1. Vivências Esportivas Coletivas, Regras Adaptadas e Trabalho em Equipe",
+        "2. Prática Musical Coletiva, Percussão Corporal e Expressão Vocal"
+      ],
+      "3º Bimestre": [
+        "1. Criação Cênica, Artes Visuais e Intervenções no Espaço Escolar",
+        "2. Dança, Movimento e Valorização da Cultura Regional"
+      ],
+      "4º Bimestre": [
+        "1. Planejamento e Produção de Mostra Cultural e Festival Esportivo",
+        "2. Autoavaliação e Protagonismo Juvenil nas Práticas Culturais"
+      ]
+    },
+    "Orientação de Estudos – Língua Portuguesa": {
+      "1º Bimestre": [
+        "1. Organização da Rotina de Estudos e Técnicas de Leitura Ativa e Grifos",
+        "2. Identificação de Tema, Ideia Principal e Informações Explícitas em Textos"
+      ],
+      "2º Bimestre": [
+        "1. Elaboração de Resumos, Esquemas e Mapas Mentais de Conteúdos Estudados",
+        "2. Inferência de Sentido de Palavras/Expressões e Efeitos de Humor/Ironia"
+      ],
+      "3º Bimestre": [
+        "1. Resolução Comentada de Descritores da Prova Paulista, SARESP e SAEB",
+        "2. Análise de Relações Lógico-Discursivas (Causa, Consequência, Oposição)"
+      ],
+      "4º Bimestre": [
+        "1. Revisão Gramatical Focada em Ortografia, Pontuação e Coesão Textual",
+        "2. Simulado Diagnóstico de Leitura, Interpretação e Produção Escrita"
+      ]
+    },
+    "Orientação de Estudos – Matemática": {
+      "1º Bimestre": [
+        "1. Organização de Estudos e Treino Intensivo das Quatro Operações Fundamentais",
+        "2. Interpretação de Enunciados Matemáticos e Estratégias de Resolução de Problemas"
+      ],
+      "2º Bimestre": [
+        "1. Reforço de Frações, Números Decimais, Porcentagem e Proporcionalidade",
+        "2. Leitura e Interpretação de Tabelas e Gráficos Estatísticos"
+      ],
+      "3º Bimestre": [
+        "1. Resolução Comentada de Descritores da Prova Paulista, SARESP, SAEB e OBMEP",
+        "2. Reforço de Álgebra Básica, Equações e Funções"
+      ],
+      "4º Bimestre": [
+        "1. Reforço de Geometria Plana e Espacial: Perímetro, Área e Volume",
+        "2. Simulado Diagnóstico e Revisão Geral de Raciocínio Lógico-Matemático"
+      ]
+    },
+    "Projeto de Vida": {
+      "1º Bimestre": [
+        "1. Autoconhecimento: Identidade, História Pessoal, Valores e Potencialidades",
+        "2. Competências Socioemocionais: Autoconfiança, Empatia e Respeito à Diversidade"
+      ],
+      "2º Bimestre": [
+        "1. Inteligência Emocional, Resiliência, Foco e Gestão das Emoções",
+        "2. Organização do Tempo, Hábitos de Estudo e Compromisso com a Aprendizagem"
+      ],
+      "3º Bimestre": [
+        "1. Definição de Sonhos, Objetivos e Metas de Curto, Médio e Longo Prazo",
+        "2. Construção do Plano de Ação Individual e Superação de Obstáculos"
+      ],
+      "4º Bimestre": [
+        "1. Mundo do Trabalho, Profissões do Futuro, Ensino Técnico e Ensino Superior",
+        "2. Protagonismo Juvenil, Cidadania, Ética e Projeto de Impacto Social"
+      ]
+    },
+    "ME - Marketing e Estudos de Mercado": {
+      "1º Bimestre": [
+        "1. Conceitos Fundamentais de Marketing, Necessidades, Desejos, Valor e Satisfação",
+        "2. Evolução do Marketing (Marketing 1.0 ao 5.0) e Orientação para o Mercado"
+      ],
+      "2º Bimestre": [
+        "1. Mix de Marketing (Composto Mercadológico - 4Ps: Produto, Preço, Praça e Promoção)",
+        "2. Segmentação de Mercado, Definição de Público-Alvo, Persona e Posicionamento"
+      ],
+      "3º Bimestre": [
+        "1. Pesquisa de Mercado: Etapas, Coleta de Dados Primários/Secundários e Questionários",
+        "2. Comportamento do Consumidor e Fatores que Influenciam a Decisão de Compra"
+      ],
+      "4º Bimestre": [
+        "1. Análise de Ambiente Interno e Externo (Matriz SWOT / FOFA e 5 Forças de Porter)",
+        "2. Elaboração de Estudo de Mercado e Diagnóstico Comercial Aplicado"
+      ]
+    },
+    "PM - Processos de Marketing": {
+      "1º Bimestre": [
+        "1. Gestão de Marca (Branding), Identidade Visual e Propósito Organizacional",
+        "2. Planejamento de Comunicação Integrada de Marketing (CIM)"
+      ],
+      "2º Bimestre": [
+        "1. Marketing Digital: Estratégias em Mídias Sociais, SEO e Marketing de Conteúdo",
+        "2. Funil de Vendas, Jornada do Cliente e Inbound Marketing"
+      ],
+      "3º Bimestre": [
+        "1. Atendimento ao Cliente, Pós-Venda, Fidelização e Gestão de Relacionamento (CRM)",
+        "2. Técnicas de Negociação, Vendas Consultivas e Merchandising"
+      ],
+      "4º Bimestre": [
+        "1. Métricas e Indicadores de Desempenho em Marketing (KPIs, ROI, CAC e Conversão)",
+        "2. Elaboração de Plano Operacional de Campanha Publicitária"
+      ]
+    },
+    "GFC - Gestão Financeira e Contábil": {
+      "1º Bimestre": [
+        "1. Princípios Básicos de Contabilidade: Patrimônio, Ativo, Passivo e Patrimônio Líquido",
+        "2. Regimes Contábeis (Caixa e Competência) e Documentos Fiscais"
+      ],
+      "2º Bimestre": [
+        "1. Fluxo de Caixa Diário/Mensal, Capital de Giro e Controle de Contas a Pagar/Receber",
+        "2. Conciliação Bancária e Gestão de Tesouraria Empresarial"
+      ],
+      "3º Bimestre": [
+        "1. Estrutura e Análise do Demonstrativo de Resultados do Exercício (DRE)",
+        "2. Gestão de Custos: Custos Fixos, Custos Variáveis, Despesas e Ponto de Equilíbrio"
+      ],
+      "4º Bimestre": [
+        "1. Formação de Preço de Venda (Markup), Margem de Contribuição e Lucratividade",
+        "2. Análise de Viabilidade Econômico-Financeira e Orçamento Empresarial"
+      ]
+    },
+    "GO - Gestão Operacional e Logística": {
+      "1º Bimestre": [
+        "1. Mapeamento de Processos Produtivos, Fluxogramas e Layout Operacional",
+        "2. Gestão da Qualidade, Ferramentas de Melhoria Contínua (PDCA, 5S) e Produtividade"
+      ],
+      "2º Bimestre": [
+        "1. Gestão de Compras, Seleção de Fornecedores e Administração de Materiais",
+        "2. Controle de Estoque: Métodos PEPS, UEPS, Custo Médio, Curva ABC e Ponto de Pedido"
+      ],
+      "3º Bimestre": [
+        "1. Cadeia de Suprimentos (Supply Chain Management), Armazenagem e Movimentação",
+        "2. Modais de Transporte, Roteirização, Custos Logísticos e Distribuição Física"
+      ],
+      "4º Bimestre": [
+        "1. Logística Reversa, Sustentabilidade Operacional e Responsabilidade Socioambiental",
+        "2. Indicadores de Desempenho Logístico (OTIF, Lead Time) e Logística 4.0"
+      ]
+    },
+    "CE - Comportamento Empreendedor": {
+      "1º Bimestre": [
+        "1. Perfil e Características do Comportamento Empreendedor (CCE) e Intraempreendedorismo",
+        "2. Identificação de Oportunidades de Negócio e Análise de Tendências"
+      ],
+      "2º Bimestre": [
+        "1. Modelagem de Negócios com a Ferramenta Business Model Canvas (9 Blocos)",
+        "2. Proposta de Valor, Segmentos de Clientes e Canais de Distribuição"
+      ],
+      "3º Bimestre": [
+        "1. Liderança, Comunicação Assertiva, Trabalho em Equipe e Gestão de Conflitos",
+        "2. Ética Empresarial, Governança e Tomada de Decisão"
+      ],
+      "4º Bimestre": [
+        "1. Estruturação Completa de Plano de Negócios e Apresentação (Pitch)",
+        "2. Formalização de Empresas (MEI, ME, LTDA) e Aspectos Legais Básicos"
+      ]
+    },
+    "IDN - Inovação e Design de Negócios": {
+      "1º Bimestre": [
+        "1. Cultura da Inovação, Inovação Incremental vs. Inovação Disruptiva",
+        "2. Criatividade Aplicada à Resolução de Problemas Empresariais"
+      ],
+      "2º Bimestre": [
+        "1. Metodologia Design Thinking: Etapas de Imersão, Empatia e Definição",
+        "2. Mapa da Empatia e Jornada do Usuário"
+      ],
+      "3º Bimestre": [
+        "1. Ideação, Brainstorming Estruturado e Seleção de Soluções Inovadoras",
+        "2. Prototipagem Rápida de Produtos e Serviços"
+      ],
+      "4º Bimestre": [
+        "1. Testes de Validação com Usuários e Desenvolvimento de MVP (Produto Mínimo Viável)",
+        "2. Modelos de Negócios Digitais, Economia Colaborativa e Sustentabilidade"
+      ]
+    },
+    "APB - Aprofundamento de Biologia": {
+      "1º Bimestre": [
+        "1. Biologia Molecular Avançada: Regulação Gênica e Epigenética",
+        "2. Engenharia Genética: Enzimas de Restrição, Plasmídeos e DNA Recombinante"
+      ],
+      "2º Bimestre": [
+        "1. Biotecnologia Aplicada à Saúde: Células-Tronco, Terapia Gênica e Vacinas de RNA",
+        "2. Diagnóstico Molecular (PCR, Teste de Paternidade) e Bioinformática"
+      ],
+      "3º Bimestre": [
+        "1. Biotecnologia Agropecuária e Ambiental: Transgênicos, Biorremediação e Biocombustíveis",
+        "2. Microbiologia Industrial e Processos Fermentativos"
+      ],
+      "4º Bimestre": [
+        "1. Bioética, Biossegurança e Legislação sobre Organismos Geneticamente Modificados",
+        "2. Análise de Artigos Científicos e Projetos de Investigação Biológica"
+      ]
+    },
+    "APQ - Aprofundamento de Química": {
+      "1º Bimestre": [
+        "1. Química Ambiental: Camada de Ozônio, Efeito Estufa e Poluição Atmosférica",
+        "2. Chuva Ácida, Combustíveis Fósseis e Impactos Químicos no Clima"
+      ],
+      "2º Bimestre": [
+        "1. Química da Água: Parâmetros de Qualidade, Tratamento de Água (ETA) e Efluentes (ETE)",
+        "2. Contaminação de Solos e Recursos Hídricos por Metais Pesados e Agrotóxicos"
+      ],
+      "3º Bimestre": [
+        "1. Processos Industriais Químicos, Metalurgia e Indústria Petroquímica",
+        "2. Polímeros Sintéticos e Naturais, Plásticos Biodegradáveis e Reciclagem Química"
+      ],
+      "4º Bimestre": [
+        "1. Os 12 Princípios da Química Verde e Processos Industriais Sustentáveis",
+        "2. Fontes Alternativas de Energia Química (Hidrogênio Verde, Células a Combustível)"
+      ]
+    },
+    "Empreendedorismo": {
+      "1º Bimestre": [
+        "1. Mentalidade Empreendedora, Iniciativa, Criatividade e Identificação de Oportunidades",
+        "2. Empreendedorismo Social, Sustentável e Juvenil"
+      ],
+      "2º Bimestre": [
+        "1. Pesquisa de Público-Alvo, Proposta de Valor e Modelagem Canvas Simplificada",
+        "2. Diferenciação de Produtos/Serviços e Análise da Concorrência"
+      ],
+      "3º Bimestre": [
+        "1. Gestão Financeira para Pequenos Negócios: Custos, Precificação e Fluxo de Caixa",
+        "2. Estratégias de Divulgação, Marketing Digital e Atendimento ao Cliente"
+      ],
+      "4º Bimestre": [
+        "1. Elaboração de Plano de Ação e Simulação de Projeto Empreendedor",
+        "2. Apresentação de Projetos (Pitch) e Avaliação de Resultados"
+      ]
+    }
   };
 
   const listaOpcoesMetodologias = [
@@ -1456,17 +2199,18 @@
         chaveBusca = ehEnsinoMedio ? `${discFull}_EM` : `${discFull}_EF`;
       }
 
-      const itens = bancoTopicosGerais[chaveBusca] || bancoTopicosGerais[discFull] || [];
+      const dadosDisciplina = bancoTopicosPorBimestre[chaveBusca] || bancoTopicosPorBimestre[discFull];
+      const itens = (dadosDisciplina && dadosDisciplina[bimestreSelecionado]) ? dadosDisciplina[bimestreSelecionado] : [];
 
       const headerDisc = document.createElement("div");
       headerDisc.style.cssText = "font-weight: bold; color: var(--primary); margin-top: 8px; margin-bottom: 4px; font-size: 0.9rem; border-bottom: 1px solid var(--border); padding-bottom: 2px;";
-      headerDisc.textContent = `📚 ${discFull}`;
+      headerDisc.textContent = `📚 ${discFull} (${bimestreSelecionado})`;
       containerCont.appendChild(headerDisc);
 
       if (itens.length === 0) {
         const pVazio = document.createElement("p");
         pVazio.style.cssText = "color: #718096; font-size: 0.85rem; margin: 4px 0;";
-        pVazio.textContent = "Componente personalizado/sem tópicos pré-definidos. Adicione o conteúdo desejado no campo abaixo.";
+        pVazio.textContent = "Componente personalizado/sem tópicos pré-definidos para este bimestre. Adicione o conteúdo desejado no campo abaixo.";
         containerCont.appendChild(pVazio);
       }
 
@@ -1627,7 +2371,6 @@
     const aluno = JSON.parse(alunoVal);
     const dataFormatada = formatarDataBR(dataLimiteVal);
     const textoDisciplinas = Array.from(disciplinasSelecionadas).join(" ; ");
-    const nomeProfessorImpressao = professorLogado || "Professor Responsável";
 
     let conteudosHTML = "<ul style='margin-top:4px; margin-bottom:8px; color: var(--primary); font-weight: bold;'>";
     conteudosSelecionados.forEach(c => conteudosHTML += `<li>${c}</li>`);
@@ -1662,11 +2405,12 @@
         </div>
       </div>
 
-      <div class="preview-title">ROTEIRO DE COMPENSAÇÃO DE AUSÊNCIA</div>
+      <div class="preview-title">ROTEIRO DE COMPENSAÇÃO DE AUSÊNCIA — ${bimestreSelecionado.toUpperCase()}</div>
 
       <p style="margin: 3px 0;"><strong>Estudante:</strong> ${aluno.nome}</p>
       <p style="margin: 3px 0;">
         <strong>Turma:</strong> ${turma} | 
+        <strong>Período:</strong> <span style="color: var(--primary); font-weight: bold;">${bimestreSelecionado}/${configBimestres.anoLetivo || 2026} ${obterTextoPeriodoBimestre(bimestreSelecionado)}</span> | 
         <strong>Frequência Atual:</strong> ${aluno.presenca}% Presença (${aluno.faltas}% Faltas)
       </p>
       <p style="margin: 3px 0;">
@@ -1677,7 +2421,7 @@
 
       <hr style="border: 0.5px solid #cbd5e0; margin: 8px 0;">
 
-      <p style="margin: 3px 0;"><strong>OBJETOS DE CONHECIMENTO SELECIONADOS (CONTEÚDOS):</strong></p>
+      <p style="margin: 3px 0;"><strong>OBJETOS DE CONHECIMENTO SELECIONADOS (${bimestreSelecionado.toUpperCase()}):</strong></p>
       ${conteudosHTML}
 
       <p style="margin: 3px 0;"><strong>TIPO(S) DE ATIVIDADE E DIRETRIZES DA ATIVIDADE:</strong></p>
@@ -1694,7 +2438,7 @@
 
       <div class="termo-responsabilidade">
         <strong>TERMO DE CIÊNCIA E RESPONSABILIDADE:</strong><br>
-        Declaro estar ciente do meu percentual de ausências registrado acima e da obrigatoriedade de realizar e entregar integralmente este roteiro de atividades até a data limite estabelecida (<strong>${dataFormatada}</strong>), visando à compensação das aulas perdidas e à recomposição das aprendizagens, nos termos da legislação educacional vigente (LDB / SEDUC-SP). Estou ciente de que a não entrega ou a entrega incompleta implicará a não compensação das referidas ausências.
+        Declaro estar ciente do meu percentual de ausências registrado acima referente ao <strong>${bimestreSelecionado}</strong> e da obrigatoriedade de realizar e entregar integralmente este roteiro de atividades até a data limite estabelecida (<strong>${dataFormatada}</strong>), visando à compensação das aulas perdidas e à recomposição das aprendizagens, nos termos da legislação educacional vigente (LDB / SEDUC-SP). Estou ciente de que a não entrega ou a entrega incompleta implicará a não compensação das referidas ausências.
       </div>
 
       <div class="assinaturas-container">
@@ -1704,8 +2448,7 @@
         </div>
         <div class="assinatura-box">
           _______________________________<br>
-          <strong>${nomeProfessorImpressao}</strong><br>
-          (Docente Responsável)
+          <strong>Assinatura do Pai e/ou Responsável</strong>
         </div>
         <div class="assinatura-box">
           _______________________________<br>
@@ -1730,6 +2473,7 @@
     const novoItem = {
       id: Date.now(),
       dataEmissao: new Date().toLocaleString('pt-BR'),
+      bimestre: bimestreSelecionado,
       professor: professorLogado || "Não identificado",
       estudante: aluno.nome,
       turma: turma,
@@ -1761,7 +2505,7 @@
     tbody.innerHTML = "";
 
     if (historicoTrabalhos.length === 0) {
-      tbody.innerHTML = `<tr><td colspan="9" style="text-align: center; color: #a0aec0;">Nenhum trabalho emitido até o momento.</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="10" style="text-align: center; color: #a0aec0;">Nenhum trabalho emitido até o momento.</td></tr>`;
       return;
     }
 
@@ -1770,6 +2514,7 @@
       tr.innerHTML = `
         <td><input type="checkbox" class="check-item" value="${item.id}"></td>
         <td>${item.dataEmissao}</td>
+        <td><strong>${item.bimestre || '1º Bimestre'}</strong></td>
         <td><span style="color: var(--secondary); font-weight: bold;">${item.professor || 'Docente'}</span></td>
         <td><strong>${item.estudante}</strong></td>
         <td>${item.turma}</td>
@@ -1862,10 +2607,10 @@
     }
 
     let csvContent = "data:text/csv;charset=utf-8,\uFEFF";
-    csvContent += "Data Emissao;Professor Responsavel;Estudante;Turma;Disciplinas;Aulas a Compensar;Data Limite\n";
+    csvContent += "Data Emissao;Bimestre;Professor Responsavel;Estudante;Turma;Disciplinas;Aulas a Compensar;Data Limite\n";
 
     historicoTrabalhos.forEach(item => {
-      const row = `"${item.dataEmissao}";"${item.professor || 'Docente'}";"${item.estudante}";"${item.turma}";"${item.disciplinas}";"${item.aulas}";"${item.dataLimite}"`;
+      const row = `"${item.dataEmissao}";"${item.bimestre || '1º Bimestre'}";"${item.professor || 'Docente'}";"${item.estudante}";"${item.turma}";"${item.disciplinas}";"${item.aulas}";"${item.dataLimite}"`;
       csvContent += row + "\n";
     });
 
@@ -1878,8 +2623,506 @@
     document.body.removeChild(link);
   }
 
+  // =========================================================================
+  // CONTROLE DE ABAS, CALENDÁRIO DE BIMESTRES, FREQUÊNCIAS E BACKUP LOCAL
+  // =========================================================================
+
+  function alternarAba(aba) {
+    document.querySelectorAll(".tab-section").forEach(sec => sec.classList.remove("active"));
+    document.querySelectorAll(".nav-tab-btn").forEach(btn => btn.classList.remove("active"));
+
+    if (aba === "config") {
+      document.getElementById("aba-config").classList.add("active");
+      document.getElementById("tab-btn-config").classList.add("active");
+      preencherCamposConfigBimestres();
+      atualizarContadorTotalAlunos();
+      renderizarTabelaAlunosConfig();
+    } else {
+      document.getElementById("aba-gerador").classList.add("active");
+      document.getElementById("tab-btn-gerador").classList.add("active");
+      // Atualiza lista de estudantes na aba principal caso tenha sido editada
+      const turmaAtual = document.getElementById("select-turma").value;
+      if (turmaAtual) popularEstudantes();
+    }
+  }
+
+  function formatarDiaMes(dataISO) {
+    if (!dataISO) return "--/--";
+    const p = dataISO.split("-");
+    return p.length === 3 ? `${p[2]}/${p[1]}` : dataISO;
+  }
+
+  function obterTextoPeriodoBimestre(nomeBim) {
+    const b = configBimestres.bimestres && configBimestres.bimestres[nomeBim];
+    if (!b || !b.inicio || !b.fim) return "";
+    return `(${formatarDiaMes(b.inicio)} a ${formatarDiaMes(b.fim)})`;
+  }
+
+  function carregarConfigBimestres() {
+    const salvo = localStorage.getItem("configBimestresManoel");
+    if (salvo) {
+      try {
+        const parsed = JSON.parse(salvo);
+        if (parsed && parsed.bimestres) {
+          configBimestres = parsed;
+        }
+      } catch (e) {
+        configBimestres = JSON.parse(JSON.stringify(configBimestresPadrao));
+      }
+    }
+    atualizarLegendasBimestres();
+    preencherCamposConfigBimestres();
+  }
+
+  function atualizarLegendasBimestres() {
+    const mapa = [
+      { id: "sub-bim-1", nome: "1º Bimestre" },
+      { id: "sub-bim-2", nome: "2º Bimestre" },
+      { id: "sub-bim-3", nome: "3º Bimestre" },
+      { id: "sub-bim-4", nome: "4º Bimestre" }
+    ];
+    mapa.forEach(item => {
+      const el = document.getElementById(item.id);
+      const b = configBimestres.bimestres[item.nome];
+      if (el && b) {
+        el.textContent = `${formatarDiaMes(b.inicio)} a ${formatarDiaMes(b.fim)}`;
+      }
+    });
+  }
+
+  function detectarBimestreAtual() {
+    const hojeISO = new Date().toISOString().split("T")[0];
+    const ordem = ["1º Bimestre", "2º Bimestre", "3º Bimestre", "4º Bimestre"];
+    let encontrado = null;
+
+    for (const nome of ordem) {
+      const b = configBimestres.bimestres[nome];
+      if (b && b.inicio && b.fim && hojeISO >= b.inicio && hojeISO <= b.fim) {
+        encontrado = nome;
+        break;
+      }
+    }
+
+    // Se estiver em recesso entre bimestres, pega o próximo bimestre ou o último do ano
+    if (!encontrado) {
+      for (const nome of ordem) {
+        const b = configBimestres.bimestres[nome];
+        if (b && b.inicio && hojeISO < b.inicio) {
+          encontrado = nome;
+          break;
+        }
+      }
+      if (!encontrado) encontrado = "4º Bimestre";
+    }
+
+    const btnAlvo = document.querySelector(`.btn-bimestre[data-bim="${encontrado}"]`);
+    if (btnAlvo) {
+      document.querySelectorAll(".btn-bimestre").forEach(btn => btn.classList.remove("active"));
+      btnAlvo.classList.add("active");
+      bimestreSelecionado = encontrado;
+      document.getElementById("label-topicos-bimestre").textContent = `Tópicos / Conteúdos Previstos — ${bimestreSelecionado} (Selecione ou adicione novos):`;
+    }
+
+    const badge = document.getElementById("badge-bimestre-atual");
+    if (badge) {
+      badge.textContent = `Bimestre vigente hoje: ${encontrado} (${configBimestres.anoLetivo})`;
+    }
+  }
+
+  function preencherCamposConfigBimestres() {
+    document.getElementById("config-ano-letivo").value = configBimestres.anoLetivo || 2026;
+    const b = configBimestres.bimestres;
+    document.getElementById("bim1-inicio").value = b["1º Bimestre"].inicio || "";
+    document.getElementById("bim1-fim").value = b["1º Bimestre"].fim || "";
+    document.getElementById("bim2-inicio").value = b["2º Bimestre"].inicio || "";
+    document.getElementById("bim2-fim").value = b["2º Bimestre"].fim || "";
+    document.getElementById("bim3-inicio").value = b["3º Bimestre"].inicio || "";
+    document.getElementById("bim3-fim").value = b["3º Bimestre"].fim || "";
+    document.getElementById("bim4-inicio").value = b["4º Bimestre"].inicio || "";
+    document.getElementById("bim4-fim").value = b["4º Bimestre"].fim || "";
+  }
+
+  function salvarConfigBimestres() {
+    const ano = parseInt(document.getElementById("config-ano-letivo").value) || new Date().getFullYear();
+    configBimestres = {
+      anoLetivo: ano,
+      bimestres: {
+        "1º Bimestre": {
+          inicio: document.getElementById("bim1-inicio").value,
+          fim: document.getElementById("bim1-fim").value
+        },
+        "2º Bimestre": {
+          inicio: document.getElementById("bim2-inicio").value,
+          fim: document.getElementById("bim2-fim").value
+        },
+        "3º Bimestre": {
+          inicio: document.getElementById("bim3-inicio").value,
+          fim: document.getElementById("bim3-fim").value
+        },
+        "4º Bimestre": {
+          inicio: document.getElementById("bim4-inicio").value,
+          fim: document.getElementById("bim4-fim").value
+        }
+      }
+    };
+    localStorage.setItem("configBimestresManoel", JSON.stringify(configBimestres));
+    atualizarLegendasBimestres();
+    detectarBimestreAtual();
+    gerarTrabalho();
+    alert("Calendário dos bimestres salvo com sucesso no seu computador!");
+  }
+
+  function restaurarBimestresPadrao() {
+    if (!confirm("Deseja restaurar as datas padrão de 2026?")) return;
+    configBimestres = JSON.parse(JSON.stringify(configBimestresPadrao));
+    localStorage.setItem("configBimestresManoel", JSON.stringify(configBimestres));
+    preencherCamposConfigBimestres();
+    atualizarLegendasBimestres();
+    detectarBimestreAtual();
+    gerarTrabalho();
+    alert("Datas padrão de 2026 restauradas!");
+  }
+
+  // --- GESTÃO DE ESTUDANTES E FREQUÊNCIAS ---
+
+  function carregarTurmasAlunos() {
+    const salvo = localStorage.getItem("turmasAlunosManoel");
+    if (salvo) {
+      try {
+        const parsed = JSON.parse(salvo);
+        if (parsed && typeof parsed === "object" && Object.keys(parsed).length > 0) {
+          turmasAlunos = parsed;
+        }
+      } catch (e) {
+        turmasAlunos = JSON.parse(JSON.stringify(turmasAlunosPadrao));
+      }
+    }
+    atualizarContadorTotalAlunos();
+  }
+
+  function salvarTurmasAlunosStorage() {
+    localStorage.setItem("turmasAlunosManoel", JSON.stringify(turmasAlunos));
+    atualizarContadorTotalAlunos();
+  }
+
+  function atualizarContadorTotalAlunos() {
+    let total = 0;
+    Object.values(turmasAlunos).forEach(lista => {
+      if (Array.isArray(lista)) total += lista.length;
+    });
+    const badge = document.getElementById("badge-total-alunos");
+    if (badge) badge.textContent = `Total: ${total} estudantes`;
+  }
+
+  function renderizarTabelaAlunosConfig() {
+    const turma = document.getElementById("config-select-turma").value;
+    const tbody = document.getElementById("tabela-alunos-config");
+    const boxAdd = document.getElementById("box-add-aluno");
+
+    if (!turma) {
+      boxAdd.style.display = "none";
+      tbody.innerHTML = '<tr><td colspan="5" style="text-align: center; color: #a0aec0;">Selecione uma turma acima para editar as frequências.</td></tr>';
+      return;
+    }
+
+    boxAdd.style.display = "block";
+    if (!turmasAlunos[turma]) turmasAlunos[turma] = [];
+
+    // Ordena alfabeticamente para facilitar a conferência com a chamada
+    turmasAlunos[turma].sort((a, b) => a.nome.localeCompare(b.nome));
+    const lista = turmasAlunos[turma];
+
+    if (lista.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="5" style="text-align: center; color: #a0aec0;">Nenhum estudante cadastrado nesta turma.</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = "";
+    lista.forEach((aluno, idx) => {
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td style="text-align: center; font-size: 1.1rem;" id="status-cfg-${idx}">${obterIconeFrequencia(aluno.presenca)}</td>
+        <td><strong>${aluno.nome}</strong></td>
+        <td style="text-align: center;">
+          <input type="number" class="freq-input" id="pres-cfg-${idx}" value="${aluno.presenca}" min="0" max="100" step="0.1" oninput="sincronizarFreq(${idx}, 'presenca')">
+        </td>
+        <td style="text-align: center;">
+          <input type="number" class="freq-input" id="falt-cfg-${idx}" value="${aluno.faltas}" min="0" max="100" step="0.1" oninput="sincronizarFreq(${idx}, 'faltas')">
+        </td>
+        <td style="text-align: center;">
+          <button type="button" class="btn btn-danger" style="padding: 4px 8px; font-size: 0.75rem;" onclick="removerAlunoDaTurma(${idx})">Excluir</button>
+        </td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
+
+  function sincronizarFreq(idx, campoEditado) {
+    const inputPres = document.getElementById(`pres-cfg-${idx}`);
+    const inputFalt = document.getElementById(`falt-cfg-${idx}`);
+    const statusCell = document.getElementById(`status-cfg-${idx}`);
+
+    let val = parseFloat(campoEditado === "presenca" ? inputPres.value : inputFalt.value);
+    if (isNaN(val)) return;
+    if (val < 0) val = 0;
+    if (val > 100) val = 100;
+
+    const complemento = Math.round((100 - val) * 10) / 10;
+
+    if (campoEditado === "presenca") {
+      inputFalt.value = complemento;
+      statusCell.textContent = obterIconeFrequencia(val);
+    } else {
+      inputPres.value = complemento;
+      statusCell.textContent = obterIconeFrequencia(complemento);
+    }
+  }
+
+  function salvarEdicaoTurma() {
+    const turma = document.getElementById("config-select-turma").value;
+    if (!turma || !turmasAlunos[turma]) {
+      alert("Selecione uma turma primeiro!");
+      return;
+    }
+
+    turmasAlunos[turma].forEach((aluno, idx) => {
+      const p = parseFloat(document.getElementById(`pres-cfg-${idx}`).value);
+      const f = parseFloat(document.getElementById(`falt-cfg-${idx}`).value);
+      if (!isNaN(p)) aluno.presenca = Math.round(p * 10) / 10;
+      if (!isNaN(f)) aluno.faltas = Math.round(f * 10) / 10;
+    });
+
+    salvarTurmasAlunosStorage();
+    if (document.getElementById("select-turma").value === turma) {
+      popularEstudantes();
+    }
+    alert(`Frequências da turma "${turma}" atualizadas e salvas com sucesso!`);
+  }
+
+  function adicionarAlunoNaTurma() {
+    const turma = document.getElementById("config-select-turma").value;
+    const nomeInput = document.getElementById("novo-aluno-nome");
+    const presInput = document.getElementById("novo-aluno-presenca");
+
+    const nome = nomeInput.value.trim().toUpperCase();
+    let presenca = parseFloat(presInput.value);
+    if (isNaN(presenca) || presenca < 0 || presenca > 100) presenca = 100;
+    presenca = Math.round(presenca * 10) / 10;
+    const faltas = Math.round((100 - presenca) * 10) / 10;
+
+    if (!turma) {
+      alert("Selecione uma turma primeiro!");
+      return;
+    }
+    if (!nome) {
+      alert("Digite o nome completo do estudante!");
+      return;
+    }
+
+    if (!turmasAlunos[turma]) turmasAlunos[turma] = [];
+    turmasAlunos[turma].push({ nome, faltas, presenca });
+    salvarTurmasAlunosStorage();
+
+    nomeInput.value = "";
+    presInput.value = "100";
+    renderizarTabelaAlunosConfig();
+    alert(`Estudante "${nome}" adicionado à turma ${turma}!`);
+  }
+
+  function removerAlunoDaTurma(idx) {
+    const turma = document.getElementById("config-select-turma").value;
+    if (!turma || !turmasAlunos[turma]) return;
+    const aluno = turmasAlunos[turma][idx];
+    if (!confirm(`Remover "${aluno.nome}" da turma ${turma}?`)) return;
+
+    turmasAlunos[turma].splice(idx, 1);
+    salvarTurmasAlunosStorage();
+    renderizarTabelaAlunosConfig();
+  }
+
+  // --- IMPORTAÇÃO E EXPORTAÇÃO CSV DE ESTUDANTES ---
+
+  function exportarModeloAlunosCSV() {
+    let csv = "\uFEFFTurma;Nome;Presenca;Faltas\n";
+    const turmasOrdenadas = Object.keys(turmasAlunos).sort();
+    turmasOrdenadas.forEach(turma => {
+      const lista = [...turmasAlunos[turma]].sort((a, b) => a.nome.localeCompare(b.nome));
+      lista.forEach(a => {
+        csv += `"${turma}";"${a.nome}";"${a.presenca}";"${a.faltas}"\n`;
+      });
+    });
+
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `Base_Estudantes_Manoel_dos_Santos_${configBimestres.anoLetivo || 2026}.csv`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+  }
+
+  function processarLinhasImportacao(texto) {
+    const modo = document.getElementById("modo-importacao").value;
+    const linhas = texto.split(/\r?\n/).map(l => l.trim()).filter(l => l.length > 0);
+    if (linhas.length === 0) {
+      alert("Nenhum dado encontrado para importar.");
+      return;
+    }
+
+    const novaBase = modo === "substituir" ? {} : JSON.parse(JSON.stringify(turmasAlunos));
+    let processados = 0;
+
+    linhas.forEach((linha, idx) => {
+      // Detecta separador: TAB (Excel), ponto-e-vírgula ou vírgula
+      let sep = ";";
+      if (linha.includes("\t")) sep = "\t";
+      else if (!linha.includes(";") && linha.includes(",")) sep = ",";
+
+      const cols = linha.split(sep).map(c => c.replace(/^"|"$/g, "").trim());
+      if (cols.length < 3) return;
+
+      // Pula cabeçalho se houver
+      if (idx === 0 && cols[0].toLowerCase().includes("turma") && cols[1].toLowerCase().includes("nome")) {
+        return;
+      }
+
+      const turma = cols[0];
+      const nome = cols[1].toUpperCase();
+      const presStr = cols[2].replace("%", "").replace(",", ".");
+      let presenca = parseFloat(presStr);
+      if (isNaN(presenca)) return;
+      presenca = Math.max(0, Math.min(100, Math.round(presenca * 10) / 10));
+
+      let faltas;
+      if (cols[3] !== undefined && cols[3] !== "") {
+        const faltStr = cols[3].replace("%", "").replace(",", ".");
+        const fNum = parseFloat(faltStr);
+        faltas = isNaN(fNum) ? Math.round((100 - presenca) * 10) / 10 : Math.max(0, Math.min(100, Math.round(fNum * 10) / 10));
+      } else {
+        faltas = Math.round((100 - presenca) * 10) / 10;
+      }
+
+      if (!novaBase[turma]) novaBase[turma] = [];
+      const existente = novaBase[turma].find(a => a.nome.toUpperCase() === nome);
+      if (existente) {
+        existente.presenca = presenca;
+        existente.faltas = faltas;
+      } else {
+        novaBase[turma].push({ nome, faltas, presenca });
+      }
+      processados++;
+    });
+
+    if (processados === 0) {
+      alert("Nenhuma linha válida encontrada. Verifique o formato: Turma ; Nome ; Presenca ; Faltas");
+      return;
+    }
+
+    turmasAlunos = novaBase;
+    salvarTurmasAlunosStorage();
+    renderizarTabelaAlunosConfig();
+    if (document.getElementById("select-turma").value) popularEstudantes();
+    alert(`Importação concluída! ${processados} registro(s) de estudante(s) atualizado(s) com sucesso.`);
+  }
+
+  function importarCSVArquivo(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      processarLinhasImportacao(e.target.result);
+      event.target.value = "";
+    };
+    reader.readAsText(file, "UTF-8");
+  }
+
+  function importarTextoColado() {
+    const textarea = document.getElementById("texto-colar-excel");
+    const texto = textarea.value.trim();
+    if (!texto) {
+      alert("Cole os dados do Excel ou CSV no campo antes de processar.");
+      return;
+    }
+    processarLinhasImportacao(texto);
+    textarea.value = "";
+  }
+
+  // --- BACKUP COMPLETO (.JSON) ---
+
+  function exportarBackupCompleto() {
+    const backup = {
+      versao: "2.0",
+      dataExportacao: new Date().toISOString(),
+      configBimestres: configBimestres,
+      turmasAlunos: turmasAlunos,
+      historicoManoelSantos: historicoTrabalhos
+    };
+
+    const blob = new Blob([JSON.stringify(backup, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `Backup_Compensacao_Manoel_dos_Santos_${new Date().toISOString().slice(0,10)}.json`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+  }
+
+  function importarBackupCompleto(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      try {
+        const dados = JSON.parse(e.target.result);
+        if (dados.configBimestres) {
+          configBimestres = dados.configBimestres;
+          localStorage.setItem("configBimestresManoel", JSON.stringify(configBimestres));
+        }
+        if (dados.turmasAlunos) {
+          turmasAlunos = dados.turmasAlunos;
+          localStorage.setItem("turmasAlunosManoel", JSON.stringify(turmasAlunos));
+        }
+        if (Array.isArray(dados.historicoManoelSantos)) {
+          historicoTrabalhos = dados.historicoManoelSantos;
+          localStorage.setItem("historicoManoelSantos", JSON.stringify(historicoTrabalhos));
+        }
+
+        preencherCamposConfigBimestres();
+        atualizarLegendasBimestres();
+        detectarBimestreAtual();
+        atualizarContadorTotalAlunos();
+        renderizarTabelaAlunosConfig();
+        renderizarTabelaHistorico();
+        if (document.getElementById("select-turma").value) popularEstudantes();
+
+        alert("Backup restaurado com sucesso! Todos os dados (bimestres, estudantes e histórico) foram recuperados.");
+      } catch (err) {
+        alert("Erro ao ler o arquivo de backup. Verifique se selecionou um arquivo .json válido.");
+      }
+      event.target.value = "";
+    };
+    reader.readAsText(file, "UTF-8");
+  }
+
+  function restaurarAlunosPadrao() {
+    if (!confirm("Deseja restaurar a lista original de 237 estudantes? As alterações manuais de frequência serão substituídas.")) return;
+    turmasAlunos = JSON.parse(JSON.stringify(turmasAlunosPadrao));
+    localStorage.removeItem("turmasAlunosManoel");
+    atualizarContadorTotalAlunos();
+    renderizarTabelaAlunosConfig();
+    if (document.getElementById("select-turma").value) popularEstudantes();
+    alert("Base original de estudantes restaurada!");
+  }
+
   window.onload = function() {
     checarSessao();
+    carregarConfigBimestres();
+    detectarBimestreAtual();
+    carregarTurmasAlunos();
     inicializarDataPadrao();
     inicializarMetodologias();
     carregarHistorico();
