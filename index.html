@@ -437,76 +437,70 @@
 
     #print-batch-container { display: none; }
 
+    @media (max-width: 768px) {
+      .user-info-bar {
+        position: static;
+        justify-content: center;
+        margin-bottom: 10px;
+        flex-wrap: wrap;
+      }
+    }
+
+    #print-batch-container {
+      display: none;
+    }
+
     @media print {
       @page {
         size: A4 portrait;
         margin: 10mm;
       }
 
+      * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+
       html, body {
-        background: #fff !important;
-        font-size: 10.5pt !important;
+        background: #ffffff !important;
         margin: 0 !important;
         padding: 0 !important;
       }
 
-      body * { visibility: hidden; }
-      
-      body.printing-batch #print-batch-container, body.printing-batch #print-batch-container * {
-        visibility: visible;
+      /* Esconde absolutamente tudo da tela, exceto a área isolada da ficha */
+      body > *:not(#print-batch-container) {
+        display: none !important;
       }
-      body.printing-batch #print-batch-container {
+
+      #print-batch-container {
         display: block !important;
-        position: absolute;
-        left: 0;
-        top: 0;
-        width: 100%;
-      }
-
-      body:not(.printing-batch) #preview-container, body:not(.printing-batch) #preview-container * {
-        visibility: visible;
-      }
-      body:not(.printing-batch) #preview-container {
-        position: absolute;
-        left: 0;
-        top: 0;
-        width: 100%;
-        border: none !important;
-        padding: 0 !important;
+        width: 100% !important;
         margin: 0 !important;
-        font-size: 9.5pt !important;
-        line-height: 1.28 !important;
+        padding: 0 !important;
       }
 
-      #preview-container p { margin: 3px 0 !important; }
-      #preview-container ul, #preview-container ol {
-        margin-top: 2px !important;
-        margin-bottom: 5px !important;
-        padding-left: 18px !important;
+      /* Mantém o mesmo visual da ficha exibida no site */
+      .ficha-print {
+        width: 100%;
+        box-sizing: border-box;
+        background: #ffffff;
+        border: 1px solid #cbd5e0;
+        border-radius: 4px;
+        padding: 18px 22px;
+        font-size: 10pt;
+        line-height: 1.38;
       }
-      #preview-container li { margin-bottom: 2px !important; }
 
-      .header-oficial {
-        gap: 10px !important;
-        padding-bottom: 6px !important;
-        margin-bottom: 8px !important;
+      .termo-responsabilidade,
+      .assinaturas-container {
+        break-inside: avoid;
+        page-break-inside: avoid;
       }
-      .header-oficial svg { width: 52px !important; height: 52px !important; }
-      .header-text .line1, .header-text .line2 { font-size: 0.82rem !important; }
-      .header-text .line3 { font-size: 0.92rem !important; }
-      .header-text .line4, .header-text .line5 { font-size: 0.72rem !important; }
 
-      .preview-title { font-size: 0.98rem !important; margin: 6px 0 !important; }
-      .termo-responsabilidade {
-        margin-top: 8px !important;
-        padding: 7px 9px !important;
-        font-size: 0.8rem !important;
-        background-color: #fff !important;
+      .page-break {
+        page-break-after: always;
+        break-after: page;
       }
-      .assinaturas-container { margin-top: 22px !important; font-size: 0.8rem !important; }
-
-      .page-break { page-break-after: always; break-after: page; padding-top: 10px; }
-      .btn-group, header, .card, #login-overlay, .nav-tabs, #aba-config { display: none !important; }
     }
   </style>
 </head>
@@ -640,11 +634,11 @@
           <p style="color: #a0aec0; text-align: center;">Selecione ao menos uma disciplina acima.</p>
         </div>
         
-        <div class="custom-input-group">
+        <div class="custom-input-group" style="flex-wrap: wrap;">
+          <select id="select-disc-topico-custom" style="max-width: 210px; font-size: 0.85rem; display: none;" title="Escolha a disciplina deste tópico"></select>
           <input type="text" id="input-topico-custom" placeholder="Outro conteúdo necessário? Digite aqui e adicione à lista..." onkeypress="verificarTeclaTopico(event)">
           <button type="button" onclick="adicionarTopicoCustomizado()">+ Adicionar Tópico</button>
         </div>
-      </div>
 
       <!-- SELEÇÃO MÚLTIPLA DE TIPOS DE ATIVIDADES -->
       <div class="form-group">
@@ -674,7 +668,7 @@
 
         <div class="form-group" style="flex: 1;">
           <label for="qtd-aulas">Aulas a Compensar:</label>
-          <input type="number" id="qtd-aulas" value="2" min="1" max="20" onchange="gerarTrabalho()">
+          <input type="number" id="qtd-aulas" value="2" min="1" max="20" oninput="gerarTrabalho()">
         </div>
       </div>
 
@@ -1974,9 +1968,42 @@
     { id: "pratica", label: "🎨 Produção Prática / Cartaz / Maquete", detalhe: "Desenvolva uma representação prática (cartaz explicativo, maquete ou protótipo) acompanhada de um relatório manuscrito descrevendo o funcionamento e os conceitos aplicados." }
   ];
 
-  let disciplinasSelecionadas = new Set();
-  let conteudosSelecionados = new Set();
+ let disciplinasSelecionadas = new Set();
+  let disciplinasCustomPorTurma = {};
+  let topicosCustomPorChave = {};
+  let conteudosPorBimestre = {
+    "1º Bimestre": new Set(),
+    "2º Bimestre": new Set(),
+    "3º Bimestre": new Set(),
+    "4º Bimestre": new Set()
+  };
+  let conteudosSelecionados = conteudosPorBimestre["1º Bimestre"];
   let metodologiasSelecionadas = new Set();
+
+  function escapeHTML(str) {
+    return String(str ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function salvarLocalSeguro(chave, valor) {
+    try {
+      localStorage.setItem(chave, JSON.stringify(valor));
+      return true;
+    } catch (e) {
+      alert("Atenção: o armazenamento local do navegador está cheio. Exporte um backup (.JSON) na aba Configurações e limpe registros antigos do histórico.");
+      return false;
+    }
+  }
+
+  function obterDisciplinasDaTurma(turma) {
+    if (disciplinasPorTurma[turma]) return disciplinasPorTurma[turma];
+    const ehEM = /série|\bem\b/i.test(turma);
+    return ehEM ? disciplinasPorTurma["1ª série A"] : disciplinasPorTurma["6º ano A"];
+  }
 
   function obterDataLocalISO(dateObj = new Date()) {
     const ano = dateObj.getFullYear();
@@ -1998,54 +2025,81 @@
     const container = document.getElementById("lista-metodologias");
     container.innerHTML = "";
     listaOpcoesMetodologias.forEach(met => {
+      const marcado = metodologiasSelecionadas.has(met.id);
       const div = document.createElement("div");
-      div.className = "topic-item";
-      div.innerHTML = `<input type="checkbox" style="width:auto; margin:0;" onclick="event.stopPropagation()"> <span>${met.label}</span>`;
-      const checkbox = div.querySelector('input');
+      div.className = marcado ? "topic-item selected" : "topic-item";
 
-      div.onclick = function() {
-        if (metodologiasSelecionadas.has(met.id)) {
-          metodologiasSelecionadas.delete(met.id);
-          div.classList.remove('selected');
-          checkbox.checked = false;
-        } else {
+      const checkbox = document.createElement("input");
+      checkbox.type = "checkbox";
+      checkbox.checked = marcado;
+      checkbox.style.cssText = "width:auto; margin:0;";
+
+      const span = document.createElement("span");
+      span.textContent = met.label;
+
+      const alternar = (estado) => {
+        if (estado) {
           metodologiasSelecionadas.add(met.id);
-          div.classList.add('selected');
-          checkbox.checked = true;
+          div.classList.add("selected");
+        } else {
+          metodologiasSelecionadas.delete(met.id);
+          div.classList.remove("selected");
         }
+        checkbox.checked = estado;
         gerarTrabalho();
       };
 
-      checkbox.onclick = function(e) {
+      div.onclick = () => alternar(!checkbox.checked);
+      checkbox.onclick = (e) => {
         e.stopPropagation();
-        if (checkbox.checked) {
-          metodologiasSelecionadas.add(met.id);
-          div.classList.add('selected');
-        } else {
-          metodologiasSelecionadas.delete(met.id);
-          div.classList.remove('selected');
-        }
-        gerarTrabalho();
+        alternar(checkbox.checked);
       };
 
+      div.appendChild(checkbox);
+      div.appendChild(span);
       container.appendChild(div);
     });
   }
 
+  function removerConteudosDaDisciplina(discId) {
+    const prefixo = `[${discId}] `;
+    Object.values(conteudosPorBimestre).forEach(conjunto => {
+      for (const chave of Array.from(conjunto)) {
+        if (chave.startsWith(prefixo)) conjunto.delete(chave);
+      }
+    });
+  }
+
+  function atualizarSeletorDiscTopicoCustom() {
+    const sel = document.getElementById("select-disc-topico-custom");
+    if (!sel) return;
+    const discs = Array.from(disciplinasSelecionadas);
+    if (discs.length <= 1) {
+      sel.style.display = "none";
+      sel.innerHTML = "";
+      return;
+    }
+    const anterior = sel.value;
+    sel.innerHTML = "";
+    discs.forEach(d => {
+      const opt = document.createElement("option");
+      opt.value = d;
+      opt.textContent = d;
+      sel.appendChild(opt);
+    });
+    if (anterior && discs.includes(anterior)) sel.value = anterior;
+    sel.style.display = "block";
+  }
+
   function limparTodasSelecoes() {
     disciplinasSelecionadas.clear();
-    conteudosSelecionados.clear();
+    Object.values(conteudosPorBimestre).forEach(s => s.clear());
+    conteudosSelecionados = conteudosPorBimestre[bimestreSelecionado];
     metodologiasSelecionadas.clear();
 
     document.getElementById("orientacoes-extras").value = "";
     document.getElementById("input-disciplina-custom").value = "";
     document.getElementById("input-topico-custom").value = "";
-
-    document.querySelectorAll(".topic-item").forEach(item => {
-      item.classList.remove("selected");
-      const cb = item.querySelector("input[type='checkbox']");
-      if (cb) cb.checked = false;
-    });
 
     const turma = document.getElementById("select-turma").value;
     if (turma) {
@@ -2054,17 +2108,20 @@
       document.getElementById("lista-disciplinas").innerHTML = '<p style="color: #a0aec0; text-align: center;">Selecione a turma acima.</p>';
     }
 
+    atualizarSeletorDiscTopicoCustom();
     document.getElementById("lista-conteudos").innerHTML = '<p style="color: #a0aec0; text-align: center;">Selecione ao menos uma disciplina acima.</p>';
     inicializarMetodologias();
     gerarTrabalho();
   }
 
+  // Mantém disciplinas, conteúdos e atividades ao trocar de aluno na mesma turma
   function aoMudarAluno() {
-    limparTodasSelecoes();
+    gerarTrabalho();
   }
 
   function aoMudarTurma() {
     const turma = document.getElementById("select-turma").value;
+    const selectAluno = document.getElementById("select-aluno");
     const selectOrdem = document.getElementById("select-ordem");
 
     limparTodasSelecoes();
@@ -2074,7 +2131,8 @@
       popularEstudantes();
       popularDisciplinas();
     } else {
-      document.getElementById("select-aluno").disabled = true;
+      selectAluno.innerHTML = '<option value="">-- Selecione a Turma Primeiro --</option>';
+      selectAluno.disabled = true;
       selectOrdem.disabled = true;
     }
     gerarTrabalho();
@@ -2085,46 +2143,52 @@
     const containerDisc = document.getElementById("lista-disciplinas");
     containerDisc.innerHTML = "";
 
-    if (!turma || !disciplinasPorTurma[turma]) return;
+    if (!turma) return;
 
-    const listaDisc = disciplinasPorTurma[turma];
+    const baseDisc = obterDisciplinasDaTurma(turma);
+    const customDiscs = (disciplinasCustomPorTurma[turma] || []).map(nome => ({
+      id: nome,
+      nome: `⭐ ${nome} (Adicionada)`
+    }));
 
-    listaDisc.forEach(discObj => {
+    [...baseDisc, ...customDiscs].forEach(discObj => {
+      const marcado = disciplinasSelecionadas.has(discObj.id);
       const div = document.createElement("div");
-      div.className = "topic-item";
-      div.innerHTML = `<input type="checkbox" style="width:auto; margin:0;" onclick="event.stopPropagation()"> <span>${discObj.nome}</span>`;
-      const checkbox = div.querySelector('input');
+      div.className = marcado ? "topic-item selected" : "topic-item";
 
-      div.onclick = function() {
-        if (disciplinasSelecionadas.has(discObj.id)) {
-          disciplinasSelecionadas.delete(discObj.id);
-          div.classList.remove('selected');
-          checkbox.checked = false;
-        } else {
+      const checkbox = document.createElement("input");
+      checkbox.type = "checkbox";
+      checkbox.checked = marcado;
+      checkbox.style.cssText = "width:auto; margin:0;";
+
+      const span = document.createElement("span");
+      span.textContent = discObj.nome;
+
+      const alternar = (estado) => {
+        if (estado) {
           disciplinasSelecionadas.add(discObj.id);
-          div.classList.add('selected');
-          checkbox.checked = true;
+          div.classList.add("selected");
+        } else {
+          disciplinasSelecionadas.delete(discObj.id);
+          div.classList.remove("selected");
+          removerConteudosDaDisciplina(discObj.id);
         }
+        checkbox.checked = estado;
         popularConteudos();
       };
 
-      checkbox.onclick = function(e) {
+      div.onclick = () => alternar(!checkbox.checked);
+      checkbox.onclick = (e) => {
         e.stopPropagation();
-        if (checkbox.checked) {
-          disciplinasSelecionadas.add(discObj.id);
-          div.classList.add('selected');
-        } else {
-          disciplinasSelecionadas.delete(discObj.id);
-          div.classList.remove('selected');
-        }
-        popularConteudos();
+        alternar(checkbox.checked);
       };
 
+      div.appendChild(checkbox);
+      div.appendChild(span);
       containerDisc.appendChild(div);
     });
   }
 
-  // INCLUIR NOVA DISCIPLINA PERSONALIZADA
   function adicionarDisciplinaCustomizada() {
     const turma = document.getElementById("select-turma").value;
     const input = document.getElementById("input-disciplina-custom");
@@ -2134,47 +2198,26 @@
       alert("Por favor, selecione primeiro a Turma / Série antes de adicionar uma disciplina!");
       return;
     }
-
     if (!nomeDisc) {
       alert("Por favor, digite o nome da disciplina antes de adicionar!");
       return;
     }
 
-    const containerDisc = document.getElementById("lista-disciplinas");
-    const div = document.createElement("div");
-    div.className = "topic-item selected";
-    div.innerHTML = `<input type="checkbox" checked style="width:auto; margin:0;" onclick="event.stopPropagation()"> <span>⭐ ${nomeDisc} (Adicionada)</span>`;
-    const checkbox = div.querySelector('input');
+    const existentes = [
+      ...obterDisciplinasDaTurma(turma).map(d => d.id.toLowerCase()),
+      ...(disciplinasCustomPorTurma[turma] || []).map(n => n.toLowerCase())
+    ];
+    if (existentes.includes(nomeDisc.toLowerCase())) {
+      alert("Essa disciplina já existe na lista desta turma.");
+      return;
+    }
 
+    if (!disciplinasCustomPorTurma[turma]) disciplinasCustomPorTurma[turma] = [];
+    disciplinasCustomPorTurma[turma].push(nomeDisc);
     disciplinasSelecionadas.add(nomeDisc);
 
-    div.onclick = function() {
-      if (disciplinasSelecionadas.has(nomeDisc)) {
-        disciplinasSelecionadas.delete(nomeDisc);
-        div.classList.remove('selected');
-        checkbox.checked = false;
-      } else {
-        disciplinasSelecionadas.add(nomeDisc);
-        div.classList.add('selected');
-        checkbox.checked = true;
-      }
-      popularConteudos();
-    };
-
-    checkbox.onclick = function(e) {
-      e.stopPropagation();
-      if (checkbox.checked) {
-        disciplinasSelecionadas.add(nomeDisc);
-        div.classList.add('selected');
-      } else {
-        disciplinasSelecionadas.delete(nomeDisc);
-        div.classList.remove('selected');
-      }
-      popularConteudos();
-    };
-
-    containerDisc.appendChild(div);
     input.value = "";
+    popularDisciplinas();
     popularConteudos();
   }
 
@@ -2189,7 +2232,12 @@
     const turma = document.getElementById("select-turma").value;
     const containerCont = document.getElementById("lista-conteudos");
     containerCont.innerHTML = "";
-    conteudosSelecionados.clear();
+
+    if (!conteudosPorBimestre[bimestreSelecionado]) {
+      conteudosPorBimestre[bimestreSelecionado] = new Set();
+    }
+    conteudosSelecionados = conteudosPorBimestre[bimestreSelecionado];
+    atualizarSeletorDiscTopicoCustom();
 
     if (!turma || disciplinasSelecionadas.size === 0) {
       containerCont.innerHTML = '<p style="color: #a0aec0; text-align: center;">Selecione ao menos uma disciplina acima.</p>';
@@ -2197,63 +2245,67 @@
       return;
     }
 
-    const ehEnsinoMedio = turma.includes("série");
+    const ehEnsinoMedio = /série|\bem\b/i.test(turma);
 
     disciplinasSelecionadas.forEach(discFull => {
       let chaveBusca = discFull;
-
-      // Direcionamento Inteligente EF vs. EM
       if (["Língua Portuguesa", "Matemática", "História", "Geografia"].includes(discFull)) {
         chaveBusca = ehEnsinoMedio ? `${discFull}_EM` : `${discFull}_EF`;
       }
 
       const dadosDisciplina = bancoTopicosPorBimestre[chaveBusca] || bancoTopicosPorBimestre[discFull];
-      const itens = (dadosDisciplina && dadosDisciplina[bimestreSelecionado]) ? dadosDisciplina[bimestreSelecionado] : [];
+      const itensPadrao = (dadosDisciplina && dadosDisciplina[bimestreSelecionado]) ? dadosDisciplina[bimestreSelecionado] : [];
+      const chaveCustom = `${turma}::${bimestreSelecionado}::${discFull}`;
+      const itensCustom = (topicosCustomPorChave[chaveCustom] || []).map(t => `⭐ ${t}`);
+      const todosItens = [...itensPadrao, ...itensCustom];
 
       const headerDisc = document.createElement("div");
       headerDisc.style.cssText = "font-weight: bold; color: var(--primary); margin-top: 8px; margin-bottom: 4px; font-size: 0.9rem; border-bottom: 1px solid var(--border); padding-bottom: 2px;";
       headerDisc.textContent = `📚 ${discFull} (${bimestreSelecionado})`;
       containerCont.appendChild(headerDisc);
 
-      if (itens.length === 0) {
+      if (todosItens.length === 0) {
         const pVazio = document.createElement("p");
         pVazio.style.cssText = "color: #718096; font-size: 0.85rem; margin: 4px 0;";
         pVazio.textContent = "Componente personalizado/sem tópicos pré-definidos para este bimestre. Adicione o conteúdo desejado no campo abaixo.";
         containerCont.appendChild(pVazio);
       }
 
-      itens.forEach(item => {
+      todosItens.forEach(item => {
         const itemChave = `[${discFull}] ${item}`;
+        const marcado = conteudosSelecionados.has(itemChave);
+
         const div = document.createElement("div");
-        div.className = "topic-item";
-        div.innerHTML = `<input type="checkbox" style="width:auto; margin:0;" onclick="event.stopPropagation()"> <span>${item}</span>`;
-        const checkbox = div.querySelector('input');
+        div.className = marcado ? "topic-item selected" : "topic-item";
 
-        div.onclick = function() {
-          if (conteudosSelecionados.has(itemChave)) {
-            conteudosSelecionados.delete(itemChave);
-            div.classList.remove('selected');
-            checkbox.checked = false;
-          } else {
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.checked = marcado;
+        checkbox.style.cssText = "width:auto; margin:0;";
+
+        const span = document.createElement("span");
+        span.textContent = item;
+
+        const alternar = (estado) => {
+          if (estado) {
             conteudosSelecionados.add(itemChave);
-            div.classList.add('selected');
-            checkbox.checked = true;
+            div.classList.add("selected");
+          } else {
+            conteudosSelecionados.delete(itemChave);
+            div.classList.remove("selected");
           }
+          checkbox.checked = estado;
           gerarTrabalho();
         };
 
-        checkbox.onclick = function(e) {
+        div.onclick = () => alternar(!checkbox.checked);
+        checkbox.onclick = (e) => {
           e.stopPropagation();
-          if (checkbox.checked) {
-            conteudosSelecionados.add(itemChave);
-            div.classList.add('selected');
-          } else {
-            conteudosSelecionados.delete(itemChave);
-            div.classList.remove('selected');
-          }
-          gerarTrabalho();
+          alternar(checkbox.checked);
         };
 
+        div.appendChild(checkbox);
+        div.appendChild(span);
         containerCont.appendChild(div);
       });
     });
@@ -2261,8 +2313,8 @@
     gerarTrabalho();
   }
 
-  // INCLUIR CONTEÚDO PERSONALIZADO
   function adicionarTopicoCustomizado() {
+    const turma = document.getElementById("select-turma").value;
     const input = document.getElementById("input-topico-custom");
     const textoCustom = input.value.trim();
 
@@ -2270,52 +2322,31 @@
       alert("Por favor, digite o nome do conteúdo personalizado antes de adicionar!");
       return;
     }
-
-    if (disciplinasSelecionadas.size === 0) {
-      alert("Selecione ao menos uma disciplina antes de adicionar um conteúdo personalizado!");
+    if (!turma || disciplinasSelecionadas.size === 0) {
+      alert("Selecione a turma e ao menos uma disciplina antes de adicionar um conteúdo personalizado!");
       return;
     }
 
-    const containerCont = document.getElementById("lista-conteudos");
     const disciplinasArray = Array.from(disciplinasSelecionadas);
-    const disciplinaAlvo = disciplinasArray[disciplinasArray.length - 1];
-    const itemChave = `[${disciplinaAlvo}] ⭐ ${textoCustom}`;
+    const selDisc = document.getElementById("select-disc-topico-custom");
+    const disciplinaAlvo = (selDisc && selDisc.style.display !== "none" && selDisc.value)
+      ? selDisc.value
+      : disciplinasArray[0];
 
-    const div = document.createElement("div");
-    div.className = "topic-item selected";
-    div.innerHTML = `<input type="checkbox" checked style="width:auto; margin:0;" onclick="event.stopPropagation()"> <span>⭐ [${disciplinaAlvo}] ${textoCustom} (Personalizado)</span>`;
-    const checkbox = div.querySelector('input');
+    const chaveCustom = `${turma}::${bimestreSelecionado}::${disciplinaAlvo}`;
+    if (!topicosCustomPorChave[chaveCustom]) topicosCustomPorChave[chaveCustom] = [];
 
-    conteudosSelecionados.add(itemChave);
+    if (topicosCustomPorChave[chaveCustom].some(t => t.toLowerCase() === textoCustom.toLowerCase())) {
+      alert("Esse tópico personalizado já foi adicionado para esta disciplina.");
+      return;
+    }
 
-    div.onclick = function() {
-      if (conteudosSelecionados.has(itemChave)) {
-        conteudosSelecionados.delete(itemChave);
-        div.classList.remove('selected');
-        checkbox.checked = false;
-      } else {
-        conteudosSelecionados.add(itemChave);
-        div.classList.add('selected');
-        checkbox.checked = true;
-      }
-      gerarTrabalho();
-    };
+    topicosCustomPorChave[chaveCustom].push(textoCustom);
+    conteudosSelecionados = conteudosPorBimestre[bimestreSelecionado];
+    conteudosSelecionados.add(`[${disciplinaAlvo}] ⭐ ${textoCustom}`);
 
-    checkbox.onclick = function(e) {
-      e.stopPropagation();
-      if (checkbox.checked) {
-        conteudosSelecionados.add(itemChave);
-        div.classList.add('selected');
-      } else {
-        conteudosSelecionados.delete(itemChave);
-        div.classList.remove('selected');
-      }
-      gerarTrabalho();
-    };
-
-    containerCont.appendChild(div);
     input.value = "";
-    gerarTrabalho();
+    popularConteudos();
   }
 
   function verificarTeclaTopico(event) {
@@ -2331,33 +2362,42 @@
     else return "🟢";
   }
 
-  function popularEstudantes() {
+  function popularEstudantes(preservarNome = null) {
     const turma = document.getElementById("select-turma").value;
     const selectAluno = document.getElementById("select-aluno");
     const ordem = document.getElementById("select-ordem").value;
+
+    let nomeAnterior = preservarNome;
+    if (!nomeAnterior && selectAluno.value) {
+      try { nomeAnterior = JSON.parse(selectAluno.value).nome; } catch (e) {}
+    }
 
     selectAluno.innerHTML = '<option value="">-- Selecione o Estudante --</option>';
     if (!turma || !turmasAlunos[turma]) return;
 
     let lista = [...turmasAlunos[turma]];
-
     if (ordem === "alfabetica") lista.sort((a, b) => a.nome.localeCompare(b.nome));
     else if (ordem === "mais_faltas") lista.sort((a, b) => b.faltas - a.faltas);
     else if (ordem === "menos_faltas") lista.sort((a, b) => a.faltas - b.faltas);
 
     selectAluno.disabled = false;
 
+    let valorRestaurado = "";
     lista.forEach(aluno => {
       const opt = document.createElement("option");
-      opt.value = JSON.stringify(aluno);
+      const val = JSON.stringify(aluno);
+      opt.value = val;
       const icone = obterIconeFrequencia(aluno.presenca);
       opt.textContent = `${icone} ${aluno.nome} | Presença: ${aluno.presenca}% (Faltas: ${aluno.faltas}%)`;
       selectAluno.appendChild(opt);
+      if (nomeAnterior && aluno.nome === nomeAnterior) valorRestaurado = val;
     });
+
+    if (valorRestaurado) selectAluno.value = valorRestaurado;
   }
 
   function formatarDataBR(dataISO) {
-    if (!dataISO) return "";
+    if (!dataISO) return "A definir";
     const partes = dataISO.split("-");
     return partes.length === 3 ? `${partes[2]}/${partes[1]}/${partes[0]}` : dataISO;
   }
@@ -2367,9 +2407,11 @@
     const turma = document.getElementById("select-turma").value;
     const alunoVal = document.getElementById("select-aluno").value;
     const extensao = document.getElementById("qtd-extensao").value;
-    const aulas = document.getElementById("qtd-aulas").value;
+    const aulas = Math.max(1, parseInt(document.getElementById("qtd-aulas").value, 10) || 1);
     const dataLimiteVal = document.getElementById("data-limite").value;
     const orientacoesExtras = document.getElementById("orientacoes-extras").value.trim();
+
+    conteudosSelecionados = conteudosPorBimestre[bimestreSelecionado] || new Set();
 
     if (!turma || !alunoVal || disciplinasSelecionadas.size === 0 || conteudosSelecionados.size === 0 || metodologiasSelecionadas.size === 0) {
       preview.innerHTML = `<p style="color: #a0aec0; text-align: center; margin-top: 150px;">Selecione a turma, o estudante, a(s) disciplina(s), o(s) conteúdo(s) e o tipo de atividade para gerar o roteiro.</p>`;
@@ -2378,23 +2420,23 @@
 
     const aluno = JSON.parse(alunoVal);
     const dataFormatada = formatarDataBR(dataLimiteVal);
-    const textoDisciplinas = Array.from(disciplinasSelecionadas).join(" ; ");
+    const textoDisciplinas = escapeHTML(Array.from(disciplinasSelecionadas).join(" ; "));
 
     let conteudosHTML = "<ul style='margin-top:4px; margin-bottom:8px; color: var(--primary); font-weight: bold;'>";
-    conteudosSelecionados.forEach(c => conteudosHTML += `<li>${c}</li>`);
+    conteudosSelecionados.forEach(c => conteudosHTML += `<li>${escapeHTML(c)}</li>`);
     conteudosHTML += "</ul>";
 
     let metodologiasHTML = "<ol style='margin-top:4px; margin-bottom:8px;'>";
     metodologiasSelecionadas.forEach(idMet => {
       const metObj = listaOpcoesMetodologias.find(m => m.id === idMet);
-      if (metObj) metodologiasHTML += `<li style='margin-bottom:4px;'><strong>${metObj.label}:</strong> ${metObj.detalhe}</li>`;
+      if (metObj) metodologiasHTML += `<li style='margin-bottom:4px;'><strong>${escapeHTML(metObj.label)}:</strong> ${escapeHTML(metObj.detalhe)}</li>`;
     });
     metodologiasHTML += "</ol>";
 
-    let extrasHTML = orientacoesExtras ? `
+    const extrasHTML = orientacoesExtras ? `
       <p style="margin: 4px 0;"><strong>ORIENTAÇÕES ESPECÍFICAS DO PROFESSOR:</strong></p>
       <div style="background: #f7fafc; padding: 8px; border-left: 3px solid var(--secondary); margin-bottom: 8px; font-style: italic;">
-        ${orientacoesExtras.replace(/\n/g, '<br>')}
+        ${escapeHTML(orientacoesExtras).replace(/\n/g, '<br>')}
       </div>` : "";
 
     preview.innerHTML = `
@@ -2413,23 +2455,23 @@
         </div>
       </div>
 
-      <div class="preview-title">ROTEIRO DE COMPENSAÇÃO DE AUSÊNCIA — ${bimestreSelecionado.toUpperCase()}</div>
+      <div class="preview-title">ROTEIRO DE COMPENSAÇÃO DE AUSÊNCIA — ${escapeHTML(bimestreSelecionado.toUpperCase())}</div>
 
-      <p style="margin: 3px 0;"><strong>Estudante:</strong> ${aluno.nome}</p>
+      <p style="margin: 3px 0;"><strong>Estudante:</strong> ${escapeHTML(aluno.nome)}</p>
       <p style="margin: 3px 0;">
-        <strong>Turma:</strong> ${turma} | 
-        <strong>Período:</strong> <span style="color: var(--primary); font-weight: bold;">${bimestreSelecionado}/${configBimestres.anoLetivo || 2026} ${obterTextoPeriodoBimestre(bimestreSelecionado)}</span> | 
+        <strong>Turma:</strong> ${escapeHTML(turma)} |
+        <strong>Período:</strong> <span style="color: var(--primary); font-weight: bold;">${escapeHTML(bimestreSelecionado)}/${configBimestres.anoLetivo || 2026} ${escapeHTML(obterTextoPeriodoBimestre(bimestreSelecionado))}</span> |
         <strong>Frequência Atual:</strong> ${aluno.presenca}% Presença (${aluno.faltas}% Faltas)
       </p>
       <p style="margin: 3px 0;">
-        <strong>Componente(s) Curricular(es):</strong> 
+        <strong>Componente(s) Curricular(es):</strong>
         <span style="color: var(--secondary); font-weight: bold;">${textoDisciplinas}</span>
       </p>
-      <p style="margin: 3px 0;"><strong>Aulas a Compensar:</strong> ${aulas} aula(s) | <strong>Data de Emissão:</strong> ${new Date().toLocaleDateString('pt-BR')} | <strong>Data Limite:</strong> ${dataFormatada}</p>
+      <p style="margin: 3px 0;"><strong>Aulas a Compensar:</strong> ${aulas} aula(s) | <strong>Data de Emissão:</strong> ${new Date().toLocaleDateString('pt-BR')} | <strong>Data Limite:</strong> ${escapeHTML(dataFormatada)}</p>
 
       <hr style="border: 0.5px solid #cbd5e0; margin: 8px 0;">
 
-      <p style="margin: 3px 0;"><strong>OBJETOS DE CONHECIMENTO SELECIONADOS (${bimestreSelecionado.toUpperCase()}):</strong></p>
+      <p style="margin: 3px 0;"><strong>OBJETOS DE CONHECIMENTO SELECIONADOS (${escapeHTML(bimestreSelecionado.toUpperCase())}):</strong></p>
       ${conteudosHTML}
 
       <p style="margin: 3px 0;"><strong>TIPO(S) DE ATIVIDADE E DIRETRIZES DA ATIVIDADE:</strong></p>
@@ -2440,13 +2482,13 @@
       <p style="margin: 3px 0;"><strong>EXIGÊNCIAS DE ENTREGA:</strong></p>
       <ul style="margin-top: 2px; margin-bottom: 8px;">
         <li>Trabalho estritamente manuscrito e legível.</li>
-        <li>Entrega impreterivelmente até <strong>${dataFormatada}</strong>.</li>
-        <li>Cumprimento integral da extensão estabelecida (<strong>${extensao}</strong>).</li>
+        <li>Entrega impreterivelmente até <strong>${escapeHTML(dataFormatada)}</strong>.</li>
+        <li>Cumprimento integral da extensão estabelecida (<strong>${escapeHTML(extensao)}</strong>).</li>
       </ul>
 
       <div class="termo-responsabilidade">
         <strong>TERMO DE CIÊNCIA E RESPONSABILIDADE:</strong><br>
-        Declaro estar ciente do meu percentual de ausências registrado acima referente ao <strong>${bimestreSelecionado}</strong> e da obrigatoriedade de realizar e entregar integralmente este roteiro de atividades até a data limite estabelecida (<strong>${dataFormatada}</strong>), visando à compensação das aulas perdidas e à recomposição das aprendizagens, nos termos da legislação educacional vigente (LDB / SEDUC-SP). Estou ciente de que a não entrega ou a entrega incompleta implicará a não compensação das referidas ausências.
+        Declaro estar ciente do meu percentual de ausências registrado acima referente ao <strong>${escapeHTML(bimestreSelecionado)}</strong> e da obrigatoriedade de realizar e entregar integralmente este roteiro de atividades até a data limite estabelecida (<strong>${escapeHTML(dataFormatada)}</strong>), visando à compensação das aulas perdidas e à recomposição das aprendizagens, nos termos da legislação educacional vigente (LDB / SEDUC-SP). Estou ciente de que a não entrega ou a entrega incompleta implicará a não compensação das referidas ausências.
       </div>
 
       <div class="assinaturas-container">
@@ -2469,17 +2511,35 @@
   function salvarNoHistorico() {
     const turma = document.getElementById("select-turma").value;
     const alunoVal = document.getElementById("select-aluno").value;
-    const aulas = document.getElementById("qtd-aulas").value;
+    const aulas = Math.max(1, parseInt(document.getElementById("qtd-aulas").value, 10) || 1);
     const dataLimiteVal = document.getElementById("data-limite").value;
+    const orientacoesExtras = document.getElementById("orientacoes-extras").value.trim();
     const htmlCompleto = document.getElementById("preview-container").innerHTML;
 
     if (!turma || !alunoVal) return;
 
     const aluno = JSON.parse(alunoVal);
     const textoDisciplinas = Array.from(disciplinasSelecionadas).join(" ; ");
+    const assinatura = [
+      bimestreSelecionado, turma, aluno.nome, textoDisciplinas,
+      Array.from(conteudosSelecionados).sort().join("|"),
+      Array.from(metodologiasSelecionadas).sort().join("|"),
+      aulas, dataLimiteVal, orientacoesExtras
+    ].join("::");
+
+    // Evita duplicar registro quando o docente imprime e logo copia para o WhatsApp
+    const recente = historicoTrabalhos[0];
+    if (recente && recente.assinatura === assinatura && (Date.now() - recente.id) < 10 * 60 * 1000) {
+      recente.dataEmissao = new Date().toLocaleString('pt-BR');
+      recente.html = htmlCompleto;
+      salvarLocalSeguro("historicoManoelSantos", historicoTrabalhos);
+      renderizarTabelaHistorico();
+      return;
+    }
 
     const novoItem = {
       id: Date.now(),
+      assinatura: assinatura,
       dataEmissao: new Date().toLocaleString('pt-BR'),
       bimestre: bimestreSelecionado,
       professor: professorLogado || "Não identificado",
@@ -2492,7 +2552,7 @@
     };
 
     historicoTrabalhos.unshift(novoItem);
-    localStorage.setItem("historicoManoelSantos", JSON.stringify(historicoTrabalhos));
+    salvarLocalSeguro("historicoManoelSantos", historicoTrabalhos);
     renderizarTabelaHistorico();
   }
 
@@ -2506,37 +2566,27 @@
     return null;
   }
 
-  function inferirBimestrePorData(dataTexto) {
-    const dataISO = extrairDataISO(dataTexto);
+  // Regra única para data vigente e sincronização do histórico (inclusive em recessos)
+  function determinarBimestreParaDataISO(dataISO) {
     const ordem = ["1º Bimestre", "2º Bimestre", "3º Bimestre", "4º Bimestre"];
     if (!dataISO) return bimestreSelecionado || "1º Bimestre";
 
     for (const nome of ordem) {
       const b = configBimestres.bimestres[nome];
-      if (b && b.inicio && b.fim && dataISO >= b.inicio && dataISO <= b.fim) {
-        return nome;
-      }
+      if (b && b.inicio && b.fim && dataISO >= b.inicio && dataISO <= b.fim) return nome;
     }
 
-    const mmdd = dataISO.slice(5);
     for (const nome of ordem) {
       const b = configBimestres.bimestres[nome];
-      if (b && b.inicio && b.fim) {
-        const iniMD = b.inicio.slice(5);
-        const fimMD = b.fim.slice(5);
-        if (mmdd >= iniMD && mmdd <= fimMD) {
-          return nome;
-        }
-      }
+      if (b && b.inicio && dataISO < b.inicio) return nome;
     }
 
-    for (let i = ordem.length - 1; i >= 0; i--) {
-      const b = configBimestres.bimestres[ordem[i]];
-      if (b && b.inicio && dataISO >= b.inicio) {
-        return ordem[i];
-      }
-    }
-    return "1º Bimestre";
+    return "4º Bimestre";
+  }
+
+  function inferirBimestrePorData(dataTexto) {
+    const dataISO = extrairDataISO(dataTexto);
+    return determinarBimestreParaDataISO(dataISO);
   }
 
   function atualizarHTMLBimestreItem(item, novoBimestre) {
@@ -2544,6 +2594,7 @@
     const periodoTexto = `${novoBimestre}/${configBimestres.anoLetivo || 2026} ${obterTextoPeriodoBimestre(novoBimestre)}`;
     item.html = item.html
       .replace(/ROTEIRO DE COMPENSAÇÃO DE AUSÊNCIA(\s*—\s*[1-4]º BIMESTRE)?/gi, `ROTEIRO DE COMPENSAÇÃO DE AUSÊNCIA — ${novoBimestre.toUpperCase()}`)
+      .replace(/OBJETOS DE CONHECIMENTO SELECIONADOS\s*\([1-4]º BIMESTRE\)/gi, `OBJETOS DE CONHECIMENTO SELECIONADOS (${novoBimestre.toUpperCase()})`)
       .replace(/[1-4]º Bimestre\/\d{4}\s*\(\d{2}\/\d{2}\s*a\s*\d{2}\/\d{2}\)/g, periodoTexto)
       .replace(/referente ao <strong>[1-4]º Bimestre<\/strong>/g, `referente ao <strong>${novoBimestre}</strong>`);
   }
@@ -2561,9 +2612,7 @@
             houveAtualizacao = true;
           }
         });
-        if (houveAtualizacao) {
-          localStorage.setItem("historicoManoelSantos", JSON.stringify(historicoTrabalhos));
-        }
+        if (houveAtualizacao) salvarLocalSeguro("historicoManoelSantos", historicoTrabalhos);
       } catch (e) {
         historicoTrabalhos = [];
       }
@@ -2576,7 +2625,7 @@
     if (!item) return;
     item.bimestre = novoBimestre;
     atualizarHTMLBimestreItem(item, novoBimestre);
-    localStorage.setItem("historicoManoelSantos", JSON.stringify(historicoTrabalhos));
+    salvarLocalSeguro("historicoManoelSantos", historicoTrabalhos);
   }
 
   function sincronizarBimestresHistorico() {
@@ -2592,13 +2641,15 @@
       item.bimestre = bimCorreto;
       atualizarHTMLBimestreItem(item, bimCorreto);
     });
-    localStorage.setItem("historicoManoelSantos", JSON.stringify(historicoTrabalhos));
+    salvarLocalSeguro("historicoManoelSantos", historicoTrabalhos);
     renderizarTabelaHistorico();
     alert("Bimestres sincronizados com sucesso de acordo com as datas de emissão!");
   }
 
   function renderizarTabelaHistorico() {
     const tbody = document.getElementById("tabela-historico");
+    const checkAll = document.getElementById("check-all");
+    if (checkAll) checkAll.checked = false;
     tbody.innerHTML = "";
 
     if (historicoTrabalhos.length === 0) {
@@ -2618,18 +2669,18 @@
       const tr = document.createElement("tr");
       tr.innerHTML = `
         <td><input type="checkbox" class="check-item" value="${item.id}"></td>
-        <td>${item.dataEmissao}</td>
+        <td>${escapeHTML(item.dataEmissao)}</td>
         <td>
           <select style="padding: 4px 6px; font-size: 0.82rem; font-weight: 600; color: var(--primary); min-width: 175px;" onchange="alterarBimestreHistorico(${item.id}, this.value)">
             ${selectOptionsHTML}
           </select>
         </td>
-        <td><span style="color: var(--secondary); font-weight: bold;">${item.professor || 'Docente'}</span></td>
-        <td><strong>${item.estudante}</strong></td>
-        <td>${item.turma}</td>
-        <td>${item.disciplinas}</td>
-        <td>${item.aulas}</td>
-        <td>${item.dataLimite}</td>
+        <td><span style="color: var(--secondary); font-weight: bold;">${escapeHTML(item.professor || 'Docente')}</span></td>
+        <td><strong>${escapeHTML(item.estudante)}</strong></td>
+        <td>${escapeHTML(item.turma)}</td>
+        <td>${escapeHTML(item.disciplinas)}</td>
+        <td>${escapeHTML(item.aulas)}</td>
+        <td>${escapeHTML(item.dataLimite)}</td>
         <td>
           <button class="btn btn-danger" style="padding: 2px 8px; font-size: 0.75rem;" onclick="removerItem(${item.id})">Excluir</button>
         </td>
@@ -2639,14 +2690,13 @@
   }
 
   function marcarTodos(source) {
-    const checkboxes = document.querySelectorAll('.check-item');
-    checkboxes.forEach(cb => cb.checked = source.checked);
+    document.querySelectorAll('.check-item').forEach(cb => cb.checked = source.checked);
   }
 
   function removerItem(id) {
     if (confirm("Deseja realmente remover este registro do histórico?")) {
       historicoTrabalhos = historicoTrabalhos.filter(item => item.id !== id);
-      localStorage.setItem("historicoManoelSantos", JSON.stringify(historicoTrabalhos));
+      salvarLocalSeguro("historicoManoelSantos", historicoTrabalhos);
       renderizarTabelaHistorico();
     }
   }
@@ -2659,76 +2709,146 @@
     }
   }
 
-  function imprimirUnico() {
+  function validarFormularioRoteiro() {
     const alunoVal = document.getElementById("select-aluno").value;
+    conteudosSelecionados = conteudosPorBimestre[bimestreSelecionado] || new Set();
     if (!alunoVal || disciplinasSelecionadas.size === 0 || conteudosSelecionados.size === 0 || metodologiasSelecionadas.size === 0) {
-      alert("Selecione todos os dados do roteiro antes de imprimir!");
-      return;
+      alert("Selecione a turma, o estudante, ao menos uma disciplina, um conteúdo e um tipo de atividade!");
+      return false;
     }
+    return true;
+  }
+
+  function imprimirUnico() {
+    if (!validarFormularioRoteiro()) return;
     salvarNoHistorico();
     document.body.classList.remove("printing-batch");
     window.print();
+  }function obterAreaImpressao() {
+    let area = document.getElementById("print-batch-container");
+    if (!area) {
+      area = document.createElement("div");
+      area.id = "print-batch-container";
+    }
+    if (area.parentElement !== document.body) {
+      document.body.appendChild(area);
+    }
+    return area;
   }
 
-  function copiarTexto() {
-    const preview = document.getElementById("preview-container");
-    const alunoVal = document.getElementById("select-aluno").value;
-    if (!alunoVal || disciplinasSelecionadas.size === 0 || conteudosSelecionados.size === 0 || metodologiasSelecionadas.size === 0) {
-      alert("Selecione os dados do aluno, ao menos uma disciplina, um conteúdo e um tipo de atividade antes de copiar!");
-      return;
+ function obterAreaImpressao() {
+    let area = document.getElementById("print-batch-container");
+    if (!area) {
+      area = document.createElement("div");
+      area.id = "print-batch-container";
     }
+    if (area.parentElement !== document.body) {
+      document.body.appendChild(area);
+    }
+    return area;
+  }
+
+  function imprimirUnico() {
+    if (!validarFormularioRoteiro()) return;
     salvarNoHistorico();
-    const texto = preview.innerText;
-    navigator.clipboard.writeText(texto).then(() => {
+
+    const area = obterAreaImpressao();
+    area.innerHTML = `<div class="ficha-print">${document.getElementById("preview-container").innerHTML}</div>`;
+
+    document.body.classList.add("printing-batch");
+    window.print();
+  }
+
+  async function copiarTexto() {
+    if (!validarFormularioRoteiro()) return;
+    const texto = document.getElementById("preview-container").innerText;
+    let copiou = false;
+
+    if (navigator.clipboard && window.isSecureContext) {
+      try {
+        await navigator.clipboard.writeText(texto);
+        copiou = true;
+      } catch (e) {}
+    }
+
+    if (!copiou) {
+      const ta = document.createElement("textarea");
+      ta.value = texto;
+      ta.style.cssText = "position:fixed; left:-9999px; top:0;";
+      document.body.appendChild(ta);
+      ta.select();
+      try { copiou = document.execCommand("copy"); } catch (e) { copiou = false; }
+      document.body.removeChild(ta);
+    }
+
+    if (copiou) {
+      salvarNoHistorico();
       alert("Trabalho copiado com sucesso e salvo no histórico! Você já pode colar no WhatsApp ou Classroom.");
-    });
+    } else {
+      alert("Não foi possível copiar automaticamente neste navegador. Selecione o texto da ficha manualmente (Ctrl+C).");
+    }
   }
 
   function imprimirLote() {
-    const selecionados = Array.from(document.querySelectorAll('.check-item:checked')).map(cb => parseInt(cb.value));
-    
+    const selecionados = Array.from(document.querySelectorAll('.check-item:checked')).map(cb => parseInt(cb.value, 10));
     if (selecionados.length === 0) {
       alert("Selecione ao menos um trabalho na tabela marcando a caixa de seleção para imprimir em lote!");
       return;
     }
 
-    const batchContainer = document.getElementById("print-batch-container");
-    batchContainer.innerHTML = "";
+    const area = obterAreaImpressao();
+    area.innerHTML = "";
 
     const trabalhosParaImprimir = historicoTrabalhos.filter(item => selecionados.includes(item.id));
-
     trabalhosParaImprimir.forEach((item, index) => {
-      const divDiv = document.createElement("div");
-      divDiv.className = index < trabalhosParaImprimir.length - 1 ? "page-break" : "";
-      divDiv.innerHTML = item.html;
-      batchContainer.appendChild(divDiv);
+      const divItem = document.createElement("div");
+      divItem.className = index < trabalhosParaImprimir.length - 1 ? "ficha-print page-break" : "ficha-print";
+      divItem.innerHTML = item.html;
+      area.appendChild(divItem);
     });
 
     document.body.classList.add("printing-batch");
     window.print();
-    document.body.classList.remove("printing-batch");
   }
+
+    const batchContainer = document.getElementById("print-batch-container");
+    batchContainer.innerHTML = "";
+
+    const trabalhosParaImprimir = historicoTrabalhos.filter(item => selecionados.includes(item.id));
+    trabalhosParaImprimir.forEach((item, index) => {
+      const divItem = document.createElement("div");
+      divItem.className = index < trabalhosParaImprimir.length - 1 ? "page-break" : "";
+      divItem.innerHTML = item.html;
+      batchContainer.appendChild(divItem);
+    });
+
+    document.body.classList.add("printing-batch");
+    window.print();
+  
 
   function exportarCSV() {
     if (historicoTrabalhos.length === 0) {
       alert("Não há dados no histórico para exportar!");
       return;
     }
-
     let csvContent = "\uFEFFData Emissao;Bimestre;Periodo;Professor Responsavel;Estudante;Turma;Disciplinas;Aulas a Compensar;Data Limite\n";
-
     historicoTrabalhos.forEach(item => {
       const bim = item.bimestre || inferirBimestrePorData(item.dataEmissao);
       const periodo = obterTextoPeriodoBimestre(bim).replace(/[()]/g, "");
-      const row = `"${item.dataEmissao}";"${bim}";"${periodo}";"${item.professor || 'Docente'}";"${item.estudante}";"${item.turma}";"${item.disciplinas}";"${item.aulas}";"${item.dataLimite}"`;
-      csvContent += row + "\n";
+      const escCSV = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
+      csvContent += [
+        escCSV(item.dataEmissao), escCSV(bim), escCSV(periodo),
+        escCSV(item.professor || "Docente"), escCSV(item.estudante),
+        escCSV(item.turma), escCSV(item.disciplinas),
+        escCSV(item.aulas), escCSV(item.dataLimite)
+      ].join(";") + "\n";
     });
 
     const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
-    link.setAttribute("href", url);
-    link.setAttribute("download", `Relatorio_Compensacao_Manoel_dos_Santos_${obterDataLocalISO()}.csv`);
+    link.href = url;
+    link.download = `Relatorio_Compensacao_Manoel_dos_Santos_${obterDataLocalISO()}.csv`;
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -2736,8 +2856,27 @@
   }
 
   // =========================================================================
-  // CONTROLE DE ABAS, CALENDÁRIO DE BIMESTRES, FREQUÊNCIAS E BACKUP LOCAL
+  // ABAS, BIMESTRES, TURMAS DINÂMICAS, FREQUÊNCIAS E BACKUP LOCAL
   // =========================================================================
+
+  function sincronizarSelectsTurmas() {
+    const ids = ["select-turma", "config-select-turma"];
+    const turmasBase = Object.keys(turmasAlunos);
+
+    ids.forEach(id => {
+      const sel = document.getElementById(id);
+      if (!sel) return;
+      const existentes = new Set(Array.from(sel.options).map(o => o.value));
+      turmasBase.forEach(t => {
+        if (t && !existentes.has(t)) {
+          const opt = document.createElement("option");
+          opt.value = t;
+          opt.textContent = t;
+          sel.appendChild(opt);
+        }
+      });
+    });
+  }
 
   function alternarAba(aba) {
     document.querySelectorAll(".tab-section").forEach(sec => sec.classList.remove("active"));
@@ -2752,9 +2891,11 @@
     } else {
       document.getElementById("aba-gerador").classList.add("active");
       document.getElementById("tab-btn-gerador").classList.add("active");
-      // Atualiza lista de estudantes na aba principal caso tenha sido editada
       const turmaAtual = document.getElementById("select-turma").value;
-      if (turmaAtual) popularEstudantes();
+      if (turmaAtual) {
+        popularEstudantes();
+        gerarTrabalho();
+      }
     }
   }
 
@@ -2775,7 +2916,7 @@
     if (salvo) {
       try {
         const parsed = JSON.parse(salvo);
-        if (parsed && parsed.bimestres) {
+        if (parsed && parsed.bimestres && parsed.bimestres["1º Bimestre"] && parsed.bimestres["4º Bimestre"]) {
           configBimestres = parsed;
         }
       } catch (e) {
@@ -2796,49 +2937,22 @@
     mapa.forEach(item => {
       const el = document.getElementById(item.id);
       const b = configBimestres.bimestres[item.nome];
-      if (el && b) {
-        el.textContent = `${formatarDiaMes(b.inicio)} a ${formatarDiaMes(b.fim)}`;
-      }
+      if (el && b) el.textContent = `${formatarDiaMes(b.inicio)} a ${formatarDiaMes(b.fim)}`;
     });
   }
 
   function detectarBimestreAtual() {
-    const hojeISO = obterDataLocalISO();
-    const ordem = ["1º Bimestre", "2º Bimestre", "3º Bimestre", "4º Bimestre"];
-    let encontrado = null;
-
-    for (const nome of ordem) {
-      const b = configBimestres.bimestres[nome];
-      if (b && b.inicio && b.fim && hojeISO >= b.inicio && hojeISO <= b.fim) {
-        encontrado = nome;
-        break;
-      }
-    }
-
-    // Se estiver em recesso entre bimestres, pega o próximo bimestre ou o último do ano
-    if (!encontrado) {
-      for (const nome of ordem) {
-        const b = configBimestres.bimestres[nome];
-        if (b && b.inicio && hojeISO < b.inicio) {
-          encontrado = nome;
-          break;
-        }
-      }
-      if (!encontrado) encontrado = "4º Bimestre";
-    }
-
+    const encontrado = determinarBimestreParaDataISO(obterDataLocalISO());
     const btnAlvo = document.querySelector(`.btn-bimestre[data-bim="${encontrado}"]`);
     if (btnAlvo) {
       document.querySelectorAll(".btn-bimestre").forEach(btn => btn.classList.remove("active"));
       btnAlvo.classList.add("active");
       bimestreSelecionado = encontrado;
+      conteudosSelecionados = conteudosPorBimestre[encontrado];
       document.getElementById("label-topicos-bimestre").textContent = `Tópicos / Conteúdos Previstos — ${bimestreSelecionado} (Selecione ou adicione novos):`;
     }
-
     const badge = document.getElementById("badge-bimestre-atual");
-    if (badge) {
-      badge.textContent = `Bimestre vigente hoje: ${encontrado} (${configBimestres.anoLetivo})`;
-    }
+    if (badge) badge.textContent = `Bimestre vigente hoje: ${encontrado} (${configBimestres.anoLetivo})`;
   }
 
   function preencherCamposConfigBimestres() {
@@ -2855,29 +2969,23 @@
   }
 
   function salvarConfigBimestres() {
-    const ano = parseInt(document.getElementById("config-ano-letivo").value) || new Date().getFullYear();
-    configBimestres = {
-      anoLetivo: ano,
-      bimestres: {
-        "1º Bimestre": {
-          inicio: document.getElementById("bim1-inicio").value,
-          fim: document.getElementById("bim1-fim").value
-        },
-        "2º Bimestre": {
-          inicio: document.getElementById("bim2-inicio").value,
-          fim: document.getElementById("bim2-fim").value
-        },
-        "3º Bimestre": {
-          inicio: document.getElementById("bim3-inicio").value,
-          fim: document.getElementById("bim3-fim").value
-        },
-        "4º Bimestre": {
-          inicio: document.getElementById("bim4-inicio").value,
-          fim: document.getElementById("bim4-fim").value
-        }
-      }
+    const ano = parseInt(document.getElementById("config-ano-letivo").value, 10) || new Date().getFullYear();
+    const novoBim = {
+      "1º Bimestre": { inicio: document.getElementById("bim1-inicio").value, fim: document.getElementById("bim1-fim").value },
+      "2º Bimestre": { inicio: document.getElementById("bim2-inicio").value, fim: document.getElementById("bim2-fim").value },
+      "3º Bimestre": { inicio: document.getElementById("bim3-inicio").value, fim: document.getElementById("bim3-fim").value },
+      "4º Bimestre": { inicio: document.getElementById("bim4-inicio").value, fim: document.getElementById("bim4-fim").value }
     };
-    localStorage.setItem("configBimestresManoel", JSON.stringify(configBimestres));
+
+    for (const [nome, datas] of Object.entries(novoBim)) {
+      if (datas.inicio && datas.fim && datas.inicio > datas.fim) {
+        alert(`Erro no ${nome}: a data de início não pode ser posterior à data de término.`);
+        return;
+      }
+    }
+
+    configBimestres = { anoLetivo: ano, bimestres: novoBim };
+    salvarLocalSeguro("configBimestresManoel", configBimestres);
     atualizarLegendasBimestres();
     detectarBimestreAtual();
     renderizarTabelaHistorico();
@@ -2888,15 +2996,13 @@
   function restaurarBimestresPadrao() {
     if (!confirm("Deseja restaurar as datas padrão de 2026?")) return;
     configBimestres = JSON.parse(JSON.stringify(configBimestresPadrao));
-    localStorage.setItem("configBimestresManoel", JSON.stringify(configBimestres));
+    salvarLocalSeguro("configBimestresManoel", configBimestres);
     preencherCamposConfigBimestres();
     atualizarLegendasBimestres();
     detectarBimestreAtual();
     gerarTrabalho();
     alert("Datas padrão de 2026 restauradas!");
   }
-
-  // --- GESTÃO DE ESTUDANTES E FREQUÊNCIAS ---
 
   function carregarTurmasAlunos() {
     const salvo = localStorage.getItem("turmasAlunosManoel");
@@ -2910,11 +3016,13 @@
         turmasAlunos = JSON.parse(JSON.stringify(turmasAlunosPadrao));
       }
     }
+    sincronizarSelectsTurmas();
     atualizarContadorTotalAlunos();
   }
 
   function salvarTurmasAlunosStorage() {
-    localStorage.setItem("turmasAlunosManoel", JSON.stringify(turmasAlunos));
+    salvarLocalSeguro("turmasAlunosManoel", turmasAlunos);
+    sincronizarSelectsTurmas();
     atualizarContadorTotalAlunos();
   }
 
@@ -2940,8 +3048,6 @@
 
     boxAdd.style.display = "block";
     if (!turmasAlunos[turma]) turmasAlunos[turma] = [];
-
-    // Ordena alfabeticamente para facilitar a conferência com a chamada
     turmasAlunos[turma].sort((a, b) => a.nome.localeCompare(b.nome));
     const lista = turmasAlunos[turma];
 
@@ -2955,7 +3061,7 @@
       const tr = document.createElement("tr");
       tr.innerHTML = `
         <td style="text-align: center; font-size: 1.1rem;" id="status-cfg-${idx}">${obterIconeFrequencia(aluno.presenca)}</td>
-        <td><strong>${aluno.nome}</strong></td>
+        <td><strong>${escapeHTML(aluno.nome)}</strong></td>
         <td style="text-align: center;">
           <input type="number" class="freq-input" id="pres-cfg-${idx}" value="${aluno.presenca}" min="0" max="100" step="0.1" oninput="sincronizarFreq(${idx}, 'presenca')">
         </td>
@@ -2979,13 +3085,16 @@
     if (isNaN(val)) return;
     if (val < 0) val = 0;
     if (val > 100) val = 100;
+    val = Math.round(val * 10) / 10;
 
     const complemento = Math.round((100 - val) * 10) / 10;
 
     if (campoEditado === "presenca") {
+      inputPres.value = val;
       inputFalt.value = complemento;
       statusCell.textContent = obterIconeFrequencia(val);
     } else {
+      inputFalt.value = val;
       inputPres.value = complemento;
       statusCell.textContent = obterIconeFrequencia(complemento);
     }
@@ -2999,15 +3108,18 @@
     }
 
     turmasAlunos[turma].forEach((aluno, idx) => {
-      const p = parseFloat(document.getElementById(`pres-cfg-${idx}`).value);
-      const f = parseFloat(document.getElementById(`falt-cfg-${idx}`).value);
-      if (!isNaN(p)) aluno.presenca = Math.round(p * 10) / 10;
-      if (!isNaN(f)) aluno.faltas = Math.round(f * 10) / 10;
+      let p = parseFloat(document.getElementById(`pres-cfg-${idx}`).value);
+      if (isNaN(p)) p = aluno.presenca;
+      p = Math.max(0, Math.min(100, Math.round(p * 10) / 10));
+      aluno.presenca = p;
+      aluno.faltas = Math.round((100 - p) * 10) / 10;
     });
 
     salvarTurmasAlunosStorage();
+    renderizarTabelaAlunosConfig();
     if (document.getElementById("select-turma").value === turma) {
       popularEstudantes();
+      gerarTrabalho();
     }
     alert(`Frequências da turma "${turma}" atualizadas e salvas com sucesso!`);
   }
@@ -3053,12 +3165,9 @@
     renderizarTabelaAlunosConfig();
   }
 
-  // --- IMPORTAÇÃO E EXPORTAÇÃO CSV DE ESTUDANTES ---
-
   function exportarModeloAlunosCSV() {
     let csv = "\uFEFFTurma;Nome;Presenca;Faltas\n";
-    const turmasOrdenadas = Object.keys(turmasAlunos).sort();
-    turmasOrdenadas.forEach(turma => {
+    Object.keys(turmasAlunos).sort().forEach(turma => {
       const lista = [...turmasAlunos[turma]].sort((a, b) => a.nome.localeCompare(b.nome));
       lista.forEach(a => {
         csv += `"${turma}";"${a.nome}";"${a.presenca}";"${a.faltas}"\n`;
@@ -3076,6 +3185,30 @@
     URL.revokeObjectURL(url);
   }
 
+  function dividirLinhaCSV(linha, sep) {
+    const cols = [];
+    let atual = "";
+    let emAspas = false;
+    for (let i = 0; i < linha.length; i++) {
+      const ch = linha[i];
+      if (ch === '"') {
+        if (emAspas && linha[i + 1] === '"') {
+          atual += '"';
+          i++;
+        } else {
+          emAspas = !emAspas;
+        }
+      } else if (ch === sep && !emAspas) {
+        cols.push(atual.trim());
+        atual = "";
+      } else {
+        atual += ch;
+      }
+    }
+    cols.push(atual.trim());
+    return cols;
+  }
+
   function processarLinhasImportacao(texto) {
     const modo = document.getElementById("modo-importacao").value;
     const linhas = texto.split(/\r?\n/).map(l => l.trim()).filter(l => l.length > 0);
@@ -3088,30 +3221,26 @@
     let processados = 0;
 
     linhas.forEach((linha, idx) => {
-      // Detecta separador: TAB (Excel), ponto-e-vírgula ou vírgula
       let sep = ";";
       if (linha.includes("\t")) sep = "\t";
       else if (!linha.includes(";") && linha.includes(",")) sep = ",";
 
-      const cols = linha.split(sep).map(c => c.replace(/^"|"$/g, "").trim());
+      const cols = dividirLinhaCSV(linha, sep);
       if (cols.length < 3) return;
 
-      // Pula cabeçalho se houver
       if (idx === 0 && cols[0].toLowerCase().includes("turma") && cols[1].toLowerCase().includes("nome")) {
         return;
       }
 
       const turma = cols[0];
       const nome = cols[1].toUpperCase();
-      const presStr = cols[2].replace("%", "").replace(",", ".");
-      let presenca = parseFloat(presStr);
-      if (isNaN(presenca)) return;
+      let presenca = parseFloat(cols[2].replace("%", "").replace(",", "."));
+      if (!turma || !nome || isNaN(presenca)) return;
       presenca = Math.max(0, Math.min(100, Math.round(presenca * 10) / 10));
 
       let faltas;
       if (cols[3] !== undefined && cols[3] !== "") {
-        const faltStr = cols[3].replace("%", "").replace(",", ".");
-        const fNum = parseFloat(faltStr);
+        const fNum = parseFloat(cols[3].replace("%", "").replace(",", "."));
         faltas = isNaN(fNum) ? Math.round((100 - presenca) * 10) / 10 : Math.max(0, Math.min(100, Math.round(fNum * 10) / 10));
       } else {
         faltas = Math.round((100 - presenca) * 10) / 10;
@@ -3136,7 +3265,10 @@
     turmasAlunos = novaBase;
     salvarTurmasAlunosStorage();
     renderizarTabelaAlunosConfig();
-    if (document.getElementById("select-turma").value) popularEstudantes();
+    if (document.getElementById("select-turma").value) {
+      popularEstudantes();
+      gerarTrabalho();
+    }
     alert(`Importação concluída! ${processados} registro(s) de estudante(s) atualizado(s) com sucesso.`);
   }
 
@@ -3162,11 +3294,9 @@
     textarea.value = "";
   }
 
-  // --- BACKUP COMPLETO (.JSON) ---
-
   function exportarBackupCompleto() {
     const backup = {
-      versao: "2.0",
+      versao: "2.1",
       dataExportacao: new Date().toISOString(),
       configBimestres: configBimestres,
       turmasAlunos: turmasAlunos,
@@ -3177,7 +3307,7 @@
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
-    link.download = `Backup_Compensacao_Manoel_dos_Santos_${new Date().toISOString().slice(0,10)}.json`;
+    link.download = `Backup_Compensacao_Manoel_dos_Santos_${obterDataLocalISO()}.json`;
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -3191,28 +3321,35 @@
     reader.onload = function(e) {
       try {
         const dados = JSON.parse(e.target.result);
-        if (dados.configBimestres) {
+        const bims = dados?.configBimestres?.bimestres;
+        const bimValido = bims && ["1º Bimestre", "2º Bimestre", "3º Bimestre", "4º Bimestre"].every(k => bims[k]);
+
+        if (bimValido) {
           configBimestres = dados.configBimestres;
-          localStorage.setItem("configBimestresManoel", JSON.stringify(configBimestres));
+          salvarLocalSeguro("configBimestresManoel", configBimestres);
         }
-        if (dados.turmasAlunos) {
+        if (dados.turmasAlunos && typeof dados.turmasAlunos === "object" && !Array.isArray(dados.turmasAlunos)) {
           turmasAlunos = dados.turmasAlunos;
-          localStorage.setItem("turmasAlunosManoel", JSON.stringify(turmasAlunos));
+          salvarLocalSeguro("turmasAlunosManoel", turmasAlunos);
         }
         if (Array.isArray(dados.historicoManoelSantos)) {
           historicoTrabalhos = dados.historicoManoelSantos;
-          localStorage.setItem("historicoManoelSantos", JSON.stringify(historicoTrabalhos));
+          salvarLocalSeguro("historicoManoelSantos", historicoTrabalhos);
         }
 
+        sincronizarSelectsTurmas();
         preencherCamposConfigBimestres();
         atualizarLegendasBimestres();
         detectarBimestreAtual();
         atualizarContadorTotalAlunos();
         renderizarTabelaAlunosConfig();
         renderizarTabelaHistorico();
-        if (document.getElementById("select-turma").value) popularEstudantes();
+        if (document.getElementById("select-turma").value) {
+          popularEstudantes();
+          gerarTrabalho();
+        }
 
-        alert("Backup restaurado com sucesso! Todos os dados (bimestres, estudantes e histórico) foram recuperados.");
+        alert("Backup restaurado com sucesso!");
       } catch (err) {
         alert("Erro ao ler o arquivo de backup. Verifique se selecionou um arquivo .json válido.");
       }
@@ -3225,11 +3362,32 @@
     if (!confirm("Deseja restaurar a lista original de 237 estudantes? As alterações manuais de frequência serão substituídas.")) return;
     turmasAlunos = JSON.parse(JSON.stringify(turmasAlunosPadrao));
     localStorage.removeItem("turmasAlunosManoel");
+    sincronizarSelectsTurmas();
     atualizarContadorTotalAlunos();
     renderizarTabelaAlunosConfig();
-    if (document.getElementById("select-turma").value) popularEstudantes();
+    if (document.getElementById("select-turma").value) {
+      popularEstudantes();
+      gerarTrabalho();
+    }
     alert("Base original de estudantes restaurada!");
   }
+
+  window.addEventListener("beforeprint", function() {
+    if (!document.body.classList.contains("printing-batch")) {
+      const preview = document.getElementById("preview-container");
+      if (preview) {
+        const area = obterAreaImpressao();
+        area.innerHTML = `<div class="ficha-print">${preview.innerHTML}</div>`;
+        document.body.classList.add("printing-batch");
+      }
+    }
+  });
+
+  window.addEventListener("afterprint", function() {
+    document.body.classList.remove("printing-batch");
+    const area = document.getElementById("print-batch-container");
+    if (area) area.innerHTML = "";
+  });
 
   window.onload = function() {
     checarSessao();
